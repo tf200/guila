@@ -55,6 +55,7 @@ export const useAppData = () => {
   const [checkIns, setCheckIns] = useState<CheckInData[]>([]);
   const [mealEntries, setMealEntries] = useState<MealEntry[]>([]);
   const [dailyTracking, setDailyTracking] = useState<DailyTracking[]>([]);
+  const [userProfile, setUserProfile] = useState<any>(null);
   const [currentMacros, setCurrentMacros] = useState({
     calories: 2100,
     protein: 140,
@@ -68,11 +69,13 @@ export const useAppData = () => {
     const storedCheckIns = JSON.parse(localStorage.getItem('checkins') || '[]');
     const storedMeals = JSON.parse(localStorage.getItem('mealEntries') || '[]');
     const storedTracking = JSON.parse(localStorage.getItem('dailyTracking') || '[]');
+    const storedProfile = JSON.parse(localStorage.getItem('userProfile') || 'null');
     const storedMacros = JSON.parse(localStorage.getItem('currentMacros') || JSON.stringify(currentMacros));
     
     setCheckIns(storedCheckIns);
     setMealEntries(storedMeals);
     setDailyTracking(storedTracking);
+    setUserProfile(storedProfile);
     setCurrentMacros(storedMacros);
   }, []);
 
@@ -135,16 +138,29 @@ export const useAppData = () => {
     );
   };
 
+  const saveUserProfile = (profile: any) => {
+    setUserProfile(profile);
+    localStorage.setItem('userProfile', JSON.stringify(profile));
+  };
+
+  const updateCurrentMacros = (macros: any) => {
+    setCurrentMacros(macros);
+    localStorage.setItem('currentMacros', JSON.stringify(macros));
+  };
+
   return {
     checkIns,
     mealEntries,
     dailyTracking,
+    userProfile,
     currentMacros,
     addCheckIn,
     addMealEntry,
     updateDailyTracking,
     getMealEntriesForDate,
     getDailyTrackingForDate,
-    getCurrentIntakeForDate
+    getCurrentIntakeForDate,
+    saveUserProfile,
+    updateCurrentMacros
   };
 };

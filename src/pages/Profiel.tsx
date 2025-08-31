@@ -1,14 +1,19 @@
 import { useState } from "react";
-import { User, Target, Calculator, CheckCircle } from "lucide-react";
+import { User, Target, Calculator, CheckCircle, Edit3, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { calculateMacros } from "@/utils/macroCalculator";
+import { useAppData } from "@/hooks/useAppData";
+import { toast } from "sonner";
 
 const Profiel = () => {
+  const { updateCurrentMacros, saveUserProfile } = useAppData();
   const [currentStep, setCurrentStep] = useState(1);
+  const [isEditingMacros, setIsEditingMacros] = useState(false);
   const [formData, setFormData] = useState({
     naam: "",
     achternaam: "",
@@ -20,8 +25,15 @@ const Profiel = () => {
     doel: "",
     kgPerWeek: 0.5
   });
+  const [calculatedMacros, setCalculatedMacros] = useState({
+    calories: 0,
+    protein: 0,
+    carbs: 0,
+    fat: 0,
+    fiber: 0
+  });
 
-  const totalSteps = 3;
+  const totalSteps = 4;
 
   const updateFormData = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -29,6 +41,19 @@ const Profiel = () => {
 
   const nextStep = () => {
     if (currentStep < totalSteps) {
+      if (currentStep === 3) {
+        // Calculate macros when moving to step 4
+        const userData = {
+          gewicht: parseFloat(formData.gewicht),
+          lengte: parseFloat(formData.lengte),
+          leeftijd: parseFloat(formData.leeftijd),
+          doel: formData.doel,
+          kgPerWeek: formData.kgPerWeek,
+          lichaamType: formData.lichaamType
+        };
+        const macros = calculateMacros(userData);
+        setCalculatedMacros(macros);
+      }
       setCurrentStep(currentStep + 1);
     }
   };
@@ -268,6 +293,120 @@ const Profiel = () => {
           </div>
         );
 
+      case 4:
+        return (
+          <div className="space-y-6">
+            <div className="text-center mb-6">
+              <div className="w-16 h-16 bg-gradient-to-br from-success to-success/70 rounded-full mx-auto mb-4 flex items-center justify-center">
+                <CheckCircle className="h-8 w-8 text-white" />
+              </div>
+              <h2 className="text-2xl font-bold mb-2">Jouw Aanbevolen Macro's</h2>
+              <p className="text-muted-foreground">Gebaseerd op jouw gegevens en doelen</p>
+            </div>
+
+            <Card className="bg-gradient-to-br from-success/10 to-wellness/10 border-success/20">
+              <CardContent className="p-6 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-semibold text-lg">Dagelijkse Doelen</h3>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setIsEditingMacros(!isEditingMacros)}
+                  >
+                    {isEditingMacros ? <Save className="h-4 w-4" /> : <Edit3 className="h-4 w-4" />}
+                  </Button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Calorieën</Label>
+                    {isEditingMacros ? (
+                      <Input
+                        type="number"
+                        value={calculatedMacros.calories}
+                        onChange={(e) => setCalculatedMacros({...calculatedMacros, calories: parseInt(e.target.value)})}
+                      />
+                    ) : (
+                      <div className="text-2xl font-bold text-primary">{calculatedMacros.calories}</div>
+                    )}
+                    <p className="text-xs text-muted-foreground">kcal per dag</p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Eiwitten</Label>
+                    {isEditingMacros ? (
+                      <Input
+                        type="number"
+                        value={calculatedMacros.protein}
+                        onChange={(e) => setCalculatedMacros({...calculatedMacros, protein: parseInt(e.target.value)})}
+                      />
+                    ) : (
+                      <div className="text-2xl font-bold text-fitness">{calculatedMacros.protein}</div>
+                    )}
+                    <p className="text-xs text-muted-foreground">gram per dag</p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Koolhydraten</Label>
+                    {isEditingMacros ? (
+                      <Input
+                        type="number"
+                        value={calculatedMacros.carbs}
+                        onChange={(e) => setCalculatedMacros({...calculatedMacros, carbs: parseInt(e.target.value)})}
+                      />
+                    ) : (
+                      <div className="text-2xl font-bold text-nutrition">{calculatedMacros.carbs}</div>
+                    )}
+                    <p className="text-xs text-muted-foreground">gram per dag</p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Vetten</Label>
+                    {isEditingMacros ? (
+                      <Input
+                        type="number"
+                        value={calculatedMacros.fat}
+                        onChange={(e) => setCalculatedMacros({...calculatedMacros, fat: parseInt(e.target.value)})}
+                      />
+                    ) : (
+                      <div className="text-2xl font-bold text-wellness">{calculatedMacros.fat}</div>
+                    )}
+                    <p className="text-xs text-muted-foreground">gram per dag</p>
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-border/50">
+                  <div className="space-y-2">
+                    <Label>Vezels</Label>
+                    {isEditingMacros ? (
+                      <Input
+                        type="number"
+                        value={calculatedMacros.fiber}
+                        onChange={(e) => setCalculatedMacros({...calculatedMacros, fiber: parseInt(e.target.value)})}
+                      />
+                    ) : (
+                      <div className="text-xl font-semibold">{calculatedMacros.fiber} gram</div>
+                    )}
+                    <p className="text-xs text-muted-foreground">per dag</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-accent/5">
+              <CardContent className="p-4">
+                <div className="text-center space-y-2">
+                  <h4 className="font-medium">💡 Tip</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Je kunt deze macro's later altijd aanpassen als je voortgang ziet. 
+                    Beginnen is belangrijker dan perfect zijn!
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        );
+
       default:
         return null;
     }
@@ -317,8 +456,15 @@ const Profiel = () => {
                 variant="gradient" 
                 className="flex-1"
                 onClick={() => {
-                  // Here you would typically save the profile data
-                  console.log("Profile completed:", formData);
+                  // Save profile data and macros
+                  const profileData = {
+                    ...formData,
+                    macros: calculatedMacros
+                  };
+                  saveUserProfile(profileData);
+                  updateCurrentMacros(calculatedMacros);
+                  toast.success("Profiel succesvol opgeslagen!");
+                  console.log("Profile completed:", profileData);
                 }}
               >
                 Profiel Voltooien
