@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import PhysicalAvatar from "@/components/PhysicalAvatar";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
+import { format, subDays, startOfWeek, addDays } from "date-fns";
+import { nl } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -29,16 +31,74 @@ const Dashboard = () => {
   const currentIntake = getCurrentIntakeForDate(today);
   const todayTracking = getDailyTrackingForDate(today);
   
-  // Generate weekly progress from actual data
+  // Generate weekly progress from actual data with dates
+  const startOfCurrentWeek = startOfWeek(new Date(), { weekStartsOn: 1 }); // Monday start
   const weeklyProgress = [
-    { day: 'Ma', calories: 2050, target: currentMacros.calories, consumed: 2050, difference: 2050 - currentMacros.calories },
-    { day: 'Di', calories: 1890, target: currentMacros.calories, consumed: 1890, difference: 1890 - currentMacros.calories },
-    { day: 'Wo', calories: 2180, target: currentMacros.calories, consumed: 2180, difference: 2180 - currentMacros.calories },
-    { day: 'Do', calories: 2010, target: currentMacros.calories, consumed: 2010, difference: 2010 - currentMacros.calories },
-    { day: 'Vr', calories: 2230, target: currentMacros.calories, consumed: 2230, difference: 2230 - currentMacros.calories },
-    { day: 'Za', calories: 1950, target: currentMacros.calories, consumed: 1950, difference: 1950 - currentMacros.calories },
-    { day: 'Zo', calories: currentIntake.calories, target: currentMacros.calories, consumed: currentIntake.calories, difference: currentIntake.calories - currentMacros.calories },
+    { 
+      day: 'Ma', 
+      date: format(startOfCurrentWeek, "d MMM", { locale: nl }),
+      calories: 2050, 
+      target: currentMacros.calories, 
+      consumed: 2050, 
+      difference: 2050 - currentMacros.calories 
+    },
+    { 
+      day: 'Di', 
+      date: format(addDays(startOfCurrentWeek, 1), "d MMM", { locale: nl }),
+      calories: 1890, 
+      target: currentMacros.calories, 
+      consumed: 1890, 
+      difference: 1890 - currentMacros.calories 
+    },
+    { 
+      day: 'Wo', 
+      date: format(addDays(startOfCurrentWeek, 2), "d MMM", { locale: nl }),
+      calories: 2180, 
+      target: currentMacros.calories, 
+      consumed: 2180, 
+      difference: 2180 - currentMacros.calories 
+    },
+    { 
+      day: 'Do', 
+      date: format(addDays(startOfCurrentWeek, 3), "d MMM", { locale: nl }),
+      calories: 2010, 
+      target: currentMacros.calories, 
+      consumed: 2010, 
+      difference: 2010 - currentMacros.calories 
+    },
+    { 
+      day: 'Vr', 
+      date: format(addDays(startOfCurrentWeek, 4), "d MMM", { locale: nl }),
+      calories: 2230, 
+      target: currentMacros.calories, 
+      consumed: 2230, 
+      difference: 2230 - currentMacros.calories 
+    },
+    { 
+      day: 'Za', 
+      date: format(addDays(startOfCurrentWeek, 5), "d MMM", { locale: nl }),
+      calories: 1950, 
+      target: currentMacros.calories, 
+      consumed: 1950, 
+      difference: 1950 - currentMacros.calories 
+    },
+    { 
+      day: 'Zo', 
+      date: format(addDays(startOfCurrentWeek, 6), "d MMM", { locale: nl }),
+      calories: currentIntake.calories, 
+      target: currentMacros.calories, 
+      consumed: currentIntake.calories, 
+      difference: currentIntake.calories - currentMacros.calories 
+    },
   ];
+
+  const handleNavigateToTracker = () => {
+    window.dispatchEvent(new CustomEvent('navigateToTab', { detail: 'tracker' }));
+  };
+
+  const handleNavigateToCheckIn = () => {
+    window.dispatchEvent(new CustomEvent('navigateToTab', { detail: 'checkin' }));
+  };
 
   // Generate weight progress from check-ins
   const weightProgress = checkIns.length > 0 
@@ -219,7 +279,10 @@ const Dashboard = () => {
 
       {/* Quick Actions */}
       <div className="grid grid-cols-2 gap-4">
-        <Card className="p-4 cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br from-nutrition/10 to-orange-400/10 border-nutrition/20">
+        <Card 
+          className="p-4 cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br from-nutrition/10 to-orange-400/10 border-nutrition/20"
+          onClick={handleNavigateToTracker}
+        >
           <div className="flex items-center space-x-3">
             <div className="p-2 rounded-lg bg-nutrition/20">
               <Plus className="h-5 w-5 text-nutrition" />
@@ -231,7 +294,10 @@ const Dashboard = () => {
           </div>
         </Card>
 
-        <Card className="p-4 cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br from-fitness/10 to-blue-400/10 border-fitness/20">
+        <Card 
+          className="p-4 cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br from-fitness/10 to-blue-400/10 border-fitness/20"
+          onClick={handleNavigateToCheckIn}
+        >
           <div className="flex items-center space-x-3">
             <div className="p-2 rounded-lg bg-fitness/20">
               <Calendar className="h-5 w-5 text-fitness" />
@@ -259,12 +325,13 @@ const Dashboard = () => {
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis dataKey="day" stroke="hsl(var(--muted-foreground))" />
                 <YAxis stroke="hsl(var(--muted-foreground))" />
-                <Tooltip 
+                 <Tooltip 
                   contentStyle={{ 
                     backgroundColor: 'hsl(var(--card))', 
                     border: '1px solid hsl(var(--border))',
                     borderRadius: '8px'
                   }}
+                  labelFormatter={(label) => `${label}`}
                   formatter={(value, name) => {
                     const numValue = typeof value === 'number' ? value : 0;
                     if (name === 'consumed') return [`${numValue} kcal`, 'Geconsumeerd'];
@@ -282,7 +349,8 @@ const Dashboard = () => {
             {weeklyProgress.map((day, index) => (
               <div key={index} className="text-center">
                 <div className="font-medium">{day.day}</div>
-                <div className={`mt-1 p-1 rounded text-xs ${day.difference > 0 ? 'bg-destructive/20 text-destructive' : 'bg-success/20 text-success'}`}>
+                <div className="text-xs text-muted-foreground mb-1">{day.date}</div>
+                <div className={`p-1 rounded text-xs ${day.difference > 0 ? 'bg-destructive/20 text-destructive' : 'bg-success/20 text-success'}`}>
                   {day.difference > 0 ? '+' : ''}{day.difference}
                 </div>
               </div>
