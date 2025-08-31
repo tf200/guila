@@ -1,21 +1,59 @@
 import { useState } from "react";
-import { Scale, TrendingDown, TrendingUp, Calendar, CheckCircle } from "lucide-react";
+import { Scale, TrendingDown, TrendingUp, Calendar, CheckCircle, Calculator } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
+import { adjustMacrosBasedOnProgress } from "@/utils/macroCalculator";
 
 const CheckIn = () => {
   const [weight, setWeight] = useState("");
   const [bodyFat, setBodyFat] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [adjustedMacros, setAdjustedMacros] = useState({
+    calories: 2050,
+    protein: 145,
+    carbs: 210,
+    fat: 70,
+    fiber: 25
+  });
 
   const handleSubmit = () => {
     if (weight && bodyFat) {
+      // Calculate weight change from last week (mock data)
+      const lastWeekWeight = 74.8;
+      const weightChange = parseFloat(weight) - lastWeekWeight;
+      const targetWeightChange = -0.5; // Target: lose 0.5kg per week
+      
+      // Adjust macros based on progress
+      const currentMacros = {
+        calories: 2100,
+        protein: 140,
+        carbs: 220,
+        fat: 75,
+        fiber: 25
+      };
+      
+      const newMacros = adjustMacrosBasedOnProgress(currentMacros, weightChange, targetWeightChange);
+      setAdjustedMacros(newMacros);
+      
+      // Save to localStorage (mock database)
+      const checkInData = {
+        date: new Date().toISOString(),
+        weight: parseFloat(weight),
+        bodyFat: parseFloat(bodyFat),
+        macros: newMacros
+      };
+      
+      const existingCheckIns = JSON.parse(localStorage.getItem('checkins') || '[]');
+      existingCheckIns.push(checkInData);
+      localStorage.setItem('checkins', JSON.stringify(existingCheckIns));
+      localStorage.setItem('currentMacros', JSON.stringify(newMacros));
+      localStorage.setItem('currentWeight', weight);
+      
       setIsSubmitted(true);
-      // Here you would typically save the check-in data
-      console.log("Check-in submitted:", { weight, bodyFat });
+      console.log("Check-in submitted and macros updated:", checkInData);
     }
   };
 
@@ -40,21 +78,35 @@ const CheckIn = () => {
         </div>
 
         <Card className="bg-gradient-to-br from-success/10 to-green-400/10 border-success/20">
-          <CardContent className="p-6 text-center">
-            <h3 className="font-bold mb-2">Nieuwe Macro Doelen</h3>
-            <div className="grid grid-cols-3 gap-4 text-sm">
-              <div>
+          <CardContent className="p-6 text-center space-y-4">
+            <div className="flex items-center justify-center gap-2 mb-4">
+              <Calculator className="h-5 w-5 text-success" />
+              <h3 className="font-bold">Nieuwe Macro Doelen</h3>
+            </div>
+            <div className="grid grid-cols-4 gap-4 text-sm">
+              <div className="p-3 bg-white/50 rounded-lg">
+                <span className="block font-medium text-primary">Calorieën</span>
+                <span className="text-lg font-bold">{adjustedMacros.calories}</span>
+                <span className="text-xs text-muted-foreground">kcal</span>
+              </div>
+              <div className="p-3 bg-white/50 rounded-lg">
                 <span className="block font-medium text-nutrition">Eiwitten</span>
-                <span className="text-lg font-bold">145g</span>
+                <span className="text-lg font-bold">{adjustedMacros.protein}</span>
+                <span className="text-xs text-muted-foreground">gram</span>
               </div>
-              <div>
+              <div className="p-3 bg-white/50 rounded-lg">
                 <span className="block font-medium text-fitness">Koolhydraten</span>
-                <span className="text-lg font-bold">210g</span>
+                <span className="text-lg font-bold">{adjustedMacros.carbs}</span>
+                <span className="text-xs text-muted-foreground">gram</span>
               </div>
-              <div>
+              <div className="p-3 bg-white/50 rounded-lg">
                 <span className="block font-medium text-wellness">Vetten</span>
-                <span className="text-lg font-bold">70g</span>
+                <span className="text-lg font-bold">{adjustedMacros.fat}</span>
+                <span className="text-xs text-muted-foreground">gram</span>
               </div>
+            </div>
+            <div className="text-xs text-muted-foreground">
+              Macro's zijn aangepast op basis van je voortgang deze week
             </div>
           </CardContent>
         </Card>
@@ -62,9 +114,13 @@ const CheckIn = () => {
         <Button 
           variant="gradient" 
           className="w-full"
-          onClick={() => setIsSubmitted(false)}
+          onClick={() => {
+            setIsSubmitted(false);
+            // Trigger navigation to dashboard would go here
+            window.dispatchEvent(new CustomEvent('navigateToTab', { detail: 'dashboard' }));
+          }}
         >
-          Terug naar Dashboard
+          Ga naar Dashboard
         </Button>
       </div>
     );

@@ -1,11 +1,12 @@
-import { useState } from "react";
 import { 
   Home, 
   User, 
-  BarChart3, 
+  Scale, 
   Target, 
+  Database,
   ShoppingBag, 
-  MessageCircle 
+  MessageSquare,
+  Menu
 } from "lucide-react";
 
 interface LayoutProps {
@@ -15,13 +16,14 @@ interface LayoutProps {
 }
 
 const Layout = ({ children, activeTab, onTabChange }: LayoutProps) => {
-  const tabs = [
+  const navItems = [
     { id: "dashboard", label: "Dashboard", icon: Home },
     { id: "profiel", label: "Profiel", icon: User },
-    { id: "checkin", label: "Check-in", icon: BarChart3 },
+    { id: "checkin", label: "Check-in", icon: Scale },
     { id: "tracker", label: "Tracker", icon: Target },
+    { id: "database", label: "Database", icon: Database },
     { id: "store", label: "Store", icon: ShoppingBag },
-    { id: "coaching", label: "Coaching", icon: MessageCircle },
+    { id: "coaching", label: "Coaching", icon: MessageSquare },
   ];
 
   return (
@@ -53,8 +55,8 @@ const Layout = ({ children, activeTab, onTabChange }: LayoutProps) => {
 
       {/* Bottom Navigation */}
       <nav className="fixed bottom-0 left-0 right-0 bg-card/95 backdrop-blur-md border-t border-border/50 z-50">
-        <div className="grid grid-cols-6 gap-1 px-4 py-2">
-          {tabs.map((tab) => {
+        <div className="grid grid-cols-7 gap-1 px-2 py-2">
+          {navItems.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
             
@@ -69,7 +71,7 @@ const Layout = ({ children, activeTab, onTabChange }: LayoutProps) => {
                 }`}
               >
                 <Icon 
-                  size={20} 
+                  size={18} 
                   className={`mb-1 ${isActive ? "drop-shadow-lg" : ""}`} 
                 />
                 <span className="text-xs font-medium leading-none">

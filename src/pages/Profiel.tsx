@@ -17,7 +17,8 @@ const Profiel = () => {
     lengte: "",
     gewicht: "",
     lichaamType: "",
-    doel: ""
+    doel: "",
+    kgPerWeek: 0.5
   });
 
   const totalSteps = 3;
@@ -222,14 +223,47 @@ const Profiel = () => {
             </div>
 
             {formData.doel && (
-              <Card className="bg-gradient-to-br from-primary/10 to-accent/10 border-primary/20">
-                <CardContent className="p-4">
-                  <div className="flex items-center space-x-2 text-sm">
-                    <CheckCircle className="h-4 w-4 text-success" />
-                    <span className="font-medium">Gebaseerd op jouw gegevens berekenen we je perfecte macro's!</span>
-                  </div>
-                </CardContent>
-              </Card>
+              <div className="space-y-4">
+                <Card className="bg-gradient-to-br from-primary/10 to-accent/10 border-primary/20">
+                  <CardContent className="p-4">
+                    <div className="flex items-center space-x-2 text-sm">
+                      <CheckCircle className="h-4 w-4 text-success" />
+                      <span className="font-medium">Gebaseerd op jouw gegevens berekenen we je perfecte macro's!</span>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {(formData.doel === "afvallen" || formData.doel === "aankomen") && (
+                  <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
+                    <CardContent className="p-4 space-y-3">
+                      <Label className="text-sm font-medium">
+                        Hoeveel kg wil je {formData.doel === "afvallen" ? "afvallen" : "aankomen"} per week?
+                      </Label>
+                      <div className="space-y-4">
+                        <div className="flex justify-between text-sm text-muted-foreground">
+                          <span>0.5 kg</span>
+                          <span>1.0 kg</span>
+                          <span>1.5 kg</span>
+                        </div>
+                        <input
+                          type="range"
+                          min="0.5"
+                          max="1.5"
+                          step="0.5"
+                          value={formData.kgPerWeek}
+                          onChange={(e) => updateFormData("kgPerWeek", e.target.value)}
+                          className="w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer slider"
+                        />
+                        <div className="text-center">
+                          <span className="text-lg font-bold text-primary">
+                            {formData.kgPerWeek} kg per week
+                          </span>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
             )}
           </div>
         );

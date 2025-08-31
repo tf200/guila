@@ -7,7 +7,7 @@ interface MetricCardProps {
   unit?: string;
   subtitle?: string;
   icon: LucideIcon;
-  gradient: "nutrition" | "fitness" | "wellness";
+  gradient: "nutrition" | "fitness" | "wellness" | "primary" | "success";
   trend?: {
     value: number;
     isPositive: boolean;
@@ -26,13 +26,17 @@ const MetricCard = ({
   const gradientClasses = {
     nutrition: "from-nutrition/20 to-orange-400/20",
     fitness: "from-fitness/20 to-blue-400/20", 
-    wellness: "from-wellness/20 to-green-400/20"
+    wellness: "from-wellness/20 to-green-400/20",
+    primary: "from-primary/20 to-accent/20",
+    success: "from-success/20 to-green-400/20"
   };
 
   const iconClasses = {
     nutrition: "text-nutrition",
     fitness: "text-fitness",
-    wellness: "text-wellness"
+    wellness: "text-wellness",
+    primary: "text-primary", 
+    success: "text-success"
   };
 
   return (

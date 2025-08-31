@@ -4,6 +4,7 @@ import Dashboard from "@/pages/Dashboard";
 import Profiel from "@/pages/Profiel";
 import CheckIn from "@/pages/CheckIn";
 import Tracker from "@/pages/Tracker";
+import VoedingsDatabase from "@/pages/VoedingsDatabase";
 import Store from "@/pages/Store";
 import Coaching from "@/pages/Coaching";
 
@@ -20,6 +21,8 @@ const Index = () => {
         return <CheckIn />;
       case "tracker":
         return <Tracker />;
+      case "database":
+        return <VoedingsDatabase />;
       case "store":
         return <Store />;
       case "coaching":

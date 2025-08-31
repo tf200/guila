@@ -6,7 +6,13 @@ import {
   Target, 
   Apple, 
   Utensils,
-  BarChart3
+  BarChart3,
+  ChevronLeft,
+  ChevronRight,
+  Calendar,
+  Beef,
+  Wheat,
+  Droplets
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,6 +22,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const Tracker = () => {
   const [selectedMeal, setSelectedMeal] = useState("ontbijt");
+  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [showFoodSelector, setShowFoodSelector] = useState(false);
+  
+  const foodDatabase = [
+    { id: 1, naam: "Havermout", calorieen: 389, eiwitten: 16.9, koolhydraten: 66.3, vetten: 6.9, vezels: 10.6 },
+    { id: 2, naam: "Kipfilet", calorieen: 165, eiwitten: 31, koolhydraten: 0, vetten: 3.6, vezels: 0 },
+    { id: 3, naam: "Banaan", calorieen: 89, eiwitten: 1.1, koolhydraten: 22.8, vetten: 0.3, vezels: 2.6 },
+    { id: 4, naam: "Amandelen", calorieen: 579, eiwitten: 21.2, koolhydraten: 21.6, vetten: 49.9, vezels: 12.5 }
+  ];
   
   const macroTargets = {
     calories: 2100,
@@ -68,6 +83,27 @@ const Tracker = () => {
     return Math.min((current / target) * 100, 100);
   };
 
+  const formatDate = (date: Date) => {
+    return date.toLocaleDateString('nl-NL', { 
+      weekday: 'long', 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
+  };
+
+  const navigateDate = (direction: 'prev' | 'next') => {
+    const newDate = new Date(selectedDate);
+    newDate.setDate(newDate.getDate() + (direction === 'next' ? 1 : -1));
+    setSelectedDate(newDate);
+  };
+
+  const addFoodToMeal = (food: any, mealId: string) => {
+    // Here you would add the food to the meal
+    console.log(`Adding ${food.naam} to ${mealId}`);
+    setShowFoodSelector(false);
+  };
+
   return (
     <div className="space-y-6 pb-20">
       {/* Header */}
@@ -91,12 +127,44 @@ const Tracker = () => {
         </TabsList>
 
         <TabsContent value="tracker" className="space-y-6">
+          {/* Date Navigation */}
+          <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <Button 
+                  variant="ghost" 
+                  size="sm"
+                  onClick={() => navigateDate('prev')}
+                  className="h-8 w-8 p-0"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                
+                <div className="text-center">
+                  <div className="flex items-center gap-2 text-lg font-semibold">
+                    <Calendar className="h-4 w-4 text-primary" />
+                    {formatDate(selectedDate)}
+                  </div>
+                </div>
+                
+                <Button 
+                  variant="ghost" 
+                  size="sm"
+                  onClick={() => navigateDate('next')}
+                  className="h-8 w-8 p-0"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
           {/* Daily Progress */}
           <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-lg">
                 <Target className="h-5 w-5 text-primary" />
-                Vandaag ({new Date().toLocaleDateString('nl-NL')})
+                Macro Voortgang
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -168,7 +236,15 @@ const Tracker = () => {
                       {meal.items.join(" • ")}
                     </div>
                   </div>
-                  <Button size="sm" variant="ghost" className="ml-4">
+                  <Button 
+                    size="sm" 
+                    variant="ghost" 
+                    className="ml-4"
+                    onClick={() => {
+                      setSelectedMeal(meal.id);
+                      setShowFoodSelector(true);
+                    }}
+                  >
                     <Plus className="h-4 w-4" />
                   </Button>
                 </div>
@@ -176,20 +252,71 @@ const Tracker = () => {
             </CardContent>
           </Card>
 
-          {/* Add Food */}
-          <div className="space-y-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input 
-                placeholder="Zoek voedsel om toe te voegen..." 
-                className="pl-10"
-              />
-            </div>
-            <Button variant="gradient" className="w-full">
-              <Plus className="h-4 w-4 mr-2" />
-              Voedsel Toevoegen
-            </Button>
-          </div>
+          {/* Food Selector Modal */}
+          {showFoodSelector && (
+            <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="flex items-center gap-2 text-lg">
+                    <Apple className="h-5 w-5 text-primary" />
+                    Voedsel Toevoegen aan {meals.find(m => m.id === selectedMeal)?.name}
+                  </CardTitle>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    onClick={() => setShowFoodSelector(false)}
+                    className="h-8 w-8 p-0"
+                  >
+                    ×
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input 
+                    placeholder="Zoek in voedingsdatabase..." 
+                    className="pl-10"
+                  />
+                </div>
+
+                <div className="space-y-2 max-h-64 overflow-y-auto">
+                  {foodDatabase.map((food) => (
+                    <div 
+                      key={food.id}
+                      className="flex items-center justify-between p-3 rounded-lg border border-border/50 hover:bg-muted/30 transition-colors cursor-pointer"
+                      onClick={() => addFoodToMeal(food, selectedMeal)}
+                    >
+                      <div className="flex-1">
+                        <h4 className="font-medium">{food.naam}</h4>
+                        <div className="flex gap-4 text-xs text-muted-foreground">
+                          <span className="flex items-center gap-1">
+                            <Apple className="h-3 w-3" />
+                            {food.calorieen} kcal
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Beef className="h-3 w-3" />
+                            {food.eiwitten}g P
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Wheat className="h-3 w-3" />
+                            {food.koolhydraten}g K
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Droplets className="h-3 w-3" />
+                            {food.vetten}g V
+                          </span>
+                        </div>
+                      </div>
+                      <Button size="sm" variant="ghost">
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </TabsContent>
 
         <TabsContent value="dagboek" className="space-y-6">
