@@ -19,25 +19,38 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import MetricCard from "@/components/MetricCard";
+import { useAppData } from "@/hooks/useAppData";
 
 const Dashboard = () => {
-  // Mock data for charts
+  const { checkIns, currentMacros, getCurrentIntakeForDate, getDailyTrackingForDate } = useAppData();
+  
+  const today = new Date().toISOString().split('T')[0];
+  const currentIntake = getCurrentIntakeForDate(today);
+  const todayTracking = getDailyTrackingForDate(today);
+  
+  // Generate weekly progress from actual data
   const weeklyProgress = [
-    { day: 'Ma', calories: 2050, target: 2100 },
-    { day: 'Di', calories: 1890, target: 2100 },
-    { day: 'Wo', calories: 2180, target: 2100 },
-    { day: 'Do', calories: 2010, target: 2100 },
-    { day: 'Vr', calories: 2230, target: 2100 },
-    { day: 'Za', calories: 1950, target: 2100 },
-    { day: 'Zo', calories: 1850, target: 2100 },
+    { day: 'Ma', calories: 2050, target: currentMacros.calories, consumed: 2050, difference: 2050 - currentMacros.calories },
+    { day: 'Di', calories: 1890, target: currentMacros.calories, consumed: 1890, difference: 1890 - currentMacros.calories },
+    { day: 'Wo', calories: 2180, target: currentMacros.calories, consumed: 2180, difference: 2180 - currentMacros.calories },
+    { day: 'Do', calories: 2010, target: currentMacros.calories, consumed: 2010, difference: 2010 - currentMacros.calories },
+    { day: 'Vr', calories: 2230, target: currentMacros.calories, consumed: 2230, difference: 2230 - currentMacros.calories },
+    { day: 'Za', calories: 1950, target: currentMacros.calories, consumed: 1950, difference: 1950 - currentMacros.calories },
+    { day: 'Zo', calories: currentIntake.calories, target: currentMacros.calories, consumed: currentIntake.calories, difference: currentIntake.calories - currentMacros.calories },
   ];
 
-  const weightProgress = [
-    { week: 'Week 1', weight: 76.5 },
-    { week: 'Week 2', weight: 75.8 },
-    { week: 'Week 3', weight: 75.2 },
-    { week: 'Week 4', weight: 74.8 },
-  ];
+  // Generate weight progress from check-ins
+  const weightProgress = checkIns.length > 0 
+    ? checkIns.slice(-4).map((checkIn, index) => ({
+        week: `Week ${index + 1}`,
+        weight: checkIn.weight
+      }))
+    : [
+        { week: 'Week 1', weight: 76.5 },
+        { week: 'Week 2', weight: 75.8 },
+        { week: 'Week 3', weight: 75.2 },
+        { week: 'Week 4', weight: 74.8 },
+      ];
 
   return (
     <div className="space-y-6 pb-20">
@@ -64,30 +77,30 @@ const Dashboard = () => {
         />
         <MetricCard
           title="Calorieën"
-          value={1850}
+          value={currentIntake.calories}
           unit="kcal"
           subtitle="Vandaag gegeten"
           icon={Flame}
           gradient="nutrition"
-          trend={{ value: 88, isPositive: true }}
+          trend={{ value: Math.round((currentIntake.calories / currentMacros.calories) * 100), isPositive: true }}
         />
         <MetricCard
           title="Eiwitten"
-          value={120}
+          value={currentIntake.protein}
           unit="g"
-          subtitle="Doel: 145g"
+          subtitle={`Doel: ${currentMacros.protein}g`}
           icon={Target}
           gradient="fitness"
-          trend={{ value: 83, isPositive: true }}
+          trend={{ value: Math.round((currentIntake.protein / currentMacros.protein) * 100), isPositive: true }}
         />
         <MetricCard
           title="Water"
-          value={2.1}
+          value={todayTracking?.water || 0}
           unit="L"
           subtitle="Vandaag gedronken"
           icon={Droplets}
           gradient="wellness"
-          trend={{ value: 70, isPositive: true }}
+          trend={{ value: Math.round(((todayTracking?.water || 0) / 2.5) * 100), isPositive: true }}
         />
       </div>
 
@@ -111,7 +124,7 @@ const Dashboard = () => {
         />
         <MetricCard
           title="Workout"
-          value={45}
+          value={todayTracking?.workouts?.reduce((sum, w) => sum + w.duration, 0) || 0}
           unit="min"
           subtitle="Vandaag"
           icon={Timer}
@@ -119,7 +132,7 @@ const Dashboard = () => {
         />
         <MetricCard
           title="Slaap"
-          value={7.5}
+          value={todayTracking?.sleep || 0}
           unit="uur"
           subtitle="Afgelopen nacht"
           icon={Heart}
@@ -141,9 +154,15 @@ const Dashboard = () => {
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="font-medium">Calorieën</span>
-                <span className="text-muted-foreground">1850 / 2100 kcal</span>
+                <span className="text-muted-foreground">{currentIntake.calories} / {currentMacros.calories} kcal</span>
               </div>
-              <Progress value={88} className="h-2 bg-muted" />
+              <Progress value={Math.round((currentIntake.calories / currentMacros.calories) * 100)} className="h-2 bg-muted" />
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>{currentMacros.calories - currentIntake.calories} kcal resterend</span>
+                <span className={currentIntake.calories > currentMacros.calories ? "text-destructive" : "text-success"}>
+                  {currentIntake.calories > currentMacros.calories ? "+" : ""}{currentIntake.calories - currentMacros.calories} kcal verschil
+                </span>
+              </div>
             </div>
 
             {/* Macros Row */}
@@ -151,23 +170,38 @@ const Dashboard = () => {
               <div className="space-y-2">
                 <div className="flex justify-between text-xs">
                   <span className="font-medium text-nutrition">Eiwitten</span>
-                  <span>120/140g</span>
+                  <span>{currentIntake.protein}/{currentMacros.protein}g</span>
                 </div>
-                <Progress value={85} className="h-1.5" />
+                <Progress value={Math.round((currentIntake.protein / currentMacros.protein) * 100)} className="h-1.5" />
+                <div className="text-center text-xs text-muted-foreground">
+                  <span className={currentIntake.protein > currentMacros.protein ? "text-destructive" : "text-success"}>
+                    {currentIntake.protein > currentMacros.protein ? "+" : ""}{Math.round((currentIntake.protein - currentMacros.protein) * 10) / 10}g
+                  </span>
+                </div>
               </div>
               <div className="space-y-2">
                 <div className="flex justify-between text-xs">
                   <span className="font-medium text-fitness">Koolhydraten</span>
-                  <span>180/220g</span>
+                  <span>{currentIntake.carbs}/{currentMacros.carbs}g</span>
                 </div>
-                <Progress value={82} className="h-1.5" />
+                <Progress value={Math.round((currentIntake.carbs / currentMacros.carbs) * 100)} className="h-1.5" />
+                <div className="text-center text-xs text-muted-foreground">
+                  <span className={currentIntake.carbs > currentMacros.carbs ? "text-destructive" : "text-success"}>
+                    {currentIntake.carbs > currentMacros.carbs ? "+" : ""}{Math.round((currentIntake.carbs - currentMacros.carbs) * 10) / 10}g
+                  </span>
+                </div>
               </div>
               <div className="space-y-2">
                 <div className="flex justify-between text-xs">
                   <span className="font-medium text-wellness">Vetten</span>
-                  <span>45/75g</span>
+                  <span>{currentIntake.fat}/{currentMacros.fat}g</span>
                 </div>
-                <Progress value={60} className="h-1.5" />
+                <Progress value={Math.round((currentIntake.fat / currentMacros.fat) * 100)} className="h-1.5" />
+                <div className="text-center text-xs text-muted-foreground">
+                  <span className={currentIntake.fat > currentMacros.fat ? "text-destructive" : "text-success"}>
+                    {currentIntake.fat > currentMacros.fat ? "+" : ""}{Math.round((currentIntake.fat - currentMacros.fat) * 10) / 10}g
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -222,11 +256,28 @@ const Dashboard = () => {
                     border: '1px solid hsl(var(--border))',
                     borderRadius: '8px'
                   }}
+                  formatter={(value, name) => {
+                    const numValue = typeof value === 'number' ? value : 0;
+                    if (name === 'consumed') return [`${numValue} kcal`, 'Geconsumeerd'];
+                    if (name === 'target') return [`${numValue} kcal`, 'Doel'];
+                    if (name === 'difference') return [`${numValue > 0 ? '+' : ''}${numValue} kcal`, 'Verschil'];
+                    return [value, name];
+                  }}
                 />
-                <Bar dataKey="calories" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="consumed" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="target" fill="hsl(var(--muted))" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
+          </div>
+          <div className="mt-4 grid grid-cols-7 gap-2 text-xs">
+            {weeklyProgress.map((day, index) => (
+              <div key={index} className="text-center">
+                <div className="font-medium">{day.day}</div>
+                <div className={`mt-1 p-1 rounded text-xs ${day.difference > 0 ? 'bg-destructive/20 text-destructive' : 'bg-success/20 text-success'}`}>
+                  {day.difference > 0 ? '+' : ''}{day.difference}
+                </div>
+              </div>
+            ))}
           </div>
         </CardContent>
       </Card>

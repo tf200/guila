@@ -18,7 +18,6 @@ interface LayoutProps {
 const Layout = ({ children, activeTab, onTabChange }: LayoutProps) => {
   const navItems = [
     { id: "dashboard", label: "Dashboard", icon: Home },
-    { id: "profiel", label: "Profiel", icon: User },
     { id: "checkin", label: "Check-in", icon: Scale },
     { id: "tracker", label: "Tracker", icon: Target },
     { id: "database", label: "Database", icon: Database },
@@ -43,7 +42,17 @@ const Layout = ({ children, activeTab, onTabChange }: LayoutProps) => {
                 <p className="text-xs text-muted-foreground">Flexdiet App</p>
               </div>
             </div>
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-wellness to-fitness"></div>
+            <button
+              onClick={() => onTabChange('profiel')}
+              className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-300 ${
+                activeTab === 'profiel'
+                  ? "bg-gradient-to-br from-primary/20 to-accent/20 text-primary"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/30"
+              }`}
+            >
+              <User size={20} />
+              <span className="text-sm font-medium">Profiel</span>
+            </button>
           </div>
         </div>
       </header>
@@ -55,7 +64,7 @@ const Layout = ({ children, activeTab, onTabChange }: LayoutProps) => {
 
       {/* Bottom Navigation */}
       <nav className="fixed bottom-0 left-0 right-0 bg-card/95 backdrop-blur-md border-t border-border/50 z-50">
-        <div className="grid grid-cols-7 gap-1 px-2 py-2">
+        <div className="grid grid-cols-6 gap-1 px-2 py-2">
           {navItems.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;

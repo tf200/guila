@@ -15,7 +15,13 @@ import {
   Droplets,
   Scan,
   Trash2,
-  Edit3
+  Edit3,
+  Filter,
+  Footprints,
+  Moon,
+  Dumbbell,
+  Timer,
+  Activity
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,12 +31,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useAppData, type FoodItem, type MealEntry } from "@/hooks/useAppData";
 
 const Tracker = () => {
   const [selectedMeal, setSelectedMeal] = useState("ontbijt");
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [showFoodSelector, setShowFoodSelector] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("all");
   const [isAddingFood, setIsAddingFood] = useState(false);
   const [newFood, setNewFood] = useState({
     naam: "",
@@ -41,8 +50,24 @@ const Tracker = () => {
     vezels: "",
     portie: "100"
   });
+
+  // New tracking states
+  const [waterIntake, setWaterIntake] = useState(0);
+  const [sleepHours, setSleepHours] = useState(0);
+  const [stepsCount, setStepsCount] = useState(0);
+  const [workoutType, setWorkoutType] = useState("");
+  const [workoutDuration, setWorkoutDuration] = useState(0);
+
+  const { 
+    currentMacros, 
+    addMealEntry, 
+    getMealEntriesForDate, 
+    getCurrentIntakeForDate, 
+    updateDailyTracking, 
+    getDailyTrackingForDate 
+  } = useAppData();
   
-  const [foodDatabase, setFoodDatabase] = useState([
+  const [foodDatabase, setFoodDatabase] = useState<FoodItem[]>([
     {
       id: 1,
       naam: "Havermout",
@@ -164,53 +189,29 @@ const Tracker = () => {
       icon: "🥚"
     }
   ]);
-  
-  const macroTargets = {
-    calories: 2100,
-    protein: 140,
-    carbs: 220,
-    fat: 75,
-    fiber: 25
-  };
 
-  const [currentIntake, setCurrentIntake] = useState({
-    calories: 1850,
-    protein: 120,
-    carbs: 180,
-    fat: 45,
-    fiber: 18
-  });
+  const categories = ["all", "Granen", "Vlees", "Vis", "Fruit", "Groenten", "Noten", "Zuivel", "Eieren"];
+  
+  const formatDateString = (date: Date) => date.toISOString().split('T')[0];
+  const currentDateString = formatDateString(selectedDate);
+  const currentIntake = getCurrentIntakeForDate(currentDateString);
+  const todayMealEntries = getMealEntriesForDate(currentDateString);
+  const dailyTracking = getDailyTrackingForDate(currentDateString);
 
   const meals = [
-    {
-      id: "ontbijt",
-      name: "Ontbijt",
-      time: "08:00",
-      calories: 420,
-      items: ["Havermout met banaan", "Griekse yoghurt", "Amandelen"]
-    },
-    {
-      id: "lunch", 
-      name: "Lunch",
-      time: "12:30",
-      calories: 550,
-      items: ["Kipsalade", "Volkoren brood", "Avocado"]
-    },
-    {
-      id: "diner",
-      name: "Diner", 
-      time: "18:00",
-      calories: 680,
-      items: ["Zalm", "Rijst", "Groenten"]
-    },
-    {
-      id: "snacks",
-      name: "Snacks",
-      time: "Tussentijd", 
-      calories: 200,
-      items: ["Proteïne shake", "Appel"]
-    }
+    { id: "ontbijt", name: "Ontbijt", time: "08:00" },
+    { id: "lunch", name: "Lunch", time: "12:30" },
+    { id: "diner", name: "Diner", time: "18:00" },
+    { id: "snacks", name: "Snacks", time: "Tussentijd" }
   ];
+
+  const getMealEntries = (mealType: string): MealEntry[] => {
+    return todayMealEntries.filter(entry => entry.mealType === mealType);
+  };
+
+  const getMealCalories = (mealType: string): number => {
+    return getMealEntries(mealType).reduce((sum, entry) => sum + entry.calories, 0);
+  };
 
   const calculatePercentage = (current: number, target: number) => {
     return Math.min((current / target) * 100, 100);
@@ -231,12 +232,14 @@ const Tracker = () => {
     setSelectedDate(newDate);
   };
 
-  const filteredFood = foodDatabase.filter(food =>
-    food.naam.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredFood = foodDatabase.filter(food => {
+    const matchesSearch = food.naam.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCategory = selectedCategory === "all" || food.category === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
 
   const addFood = () => {
-    const food = {
+    const food: FoodItem = {
       id: Date.now(),
       naam: newFood.naam,
       calorieen: parseFloat(newFood.calorieen),
@@ -281,26 +284,37 @@ const Tracker = () => {
     return colors[category] || "bg-gray-100 text-gray-800";
   };
 
-  const addFoodToMeal = (food: any, mealId: string, portieSize: number = 100) => {
-    // Calculate macros based on portion size
+  const addFoodToMeal = (food: FoodItem, mealId: string, portieSize: number = 100) => {
     const factor = portieSize / 100;
-    const addedCalories = food.calorieen * factor;
-    const addedProtein = food.eiwitten * factor;
-    const addedCarbs = food.koolhydraten * factor;
-    const addedFat = food.vetten * factor;
-    const addedFiber = food.vezels * factor;
+    const mealEntry: MealEntry = {
+      id: `${Date.now()}-${Math.random()}`,
+      foodId: food.id,
+      foodName: food.naam,
+      portieSize,
+      calories: Math.round(food.calorieen * factor),
+      protein: Math.round((food.eiwitten * factor) * 10) / 10,
+      carbs: Math.round((food.koolhydraten * factor) * 10) / 10,
+      fat: Math.round((food.vetten * factor) * 10) / 10,
+      fiber: Math.round((food.vezels * factor) * 10) / 10,
+      date: currentDateString,
+      mealType: mealId
+    };
 
-    // Update current intake
-    setCurrentIntake(prev => ({
-      calories: Math.round(prev.calories + addedCalories),
-      protein: Math.round((prev.protein + addedProtein) * 10) / 10,
-      carbs: Math.round((prev.carbs + addedCarbs) * 10) / 10,
-      fat: Math.round((prev.fat + addedFat) * 10) / 10,
-      fiber: Math.round((prev.fiber + addedFiber) * 10) / 10
-    }));
-
-    console.log(`Added ${food.naam} (${portieSize}g) to ${mealId}`);
+    addMealEntry(mealEntry);
     setShowFoodSelector(false);
+  };
+
+  const updateTracking = (type: 'water' | 'sleep' | 'steps' | 'workout', value: any) => {
+    const updates: any = {};
+    
+    if (type === 'workout') {
+      const existingWorkouts = dailyTracking?.workouts || [];
+      updates.workouts = [...existingWorkouts, { type: workoutType, duration: workoutDuration }];
+    } else {
+      updates[type] = value;
+    }
+    
+    updateDailyTracking(currentDateString, updates);
   };
 
   return (
@@ -314,12 +328,16 @@ const Tracker = () => {
       </div>
 
       <Tabs defaultValue="tracker" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="tracker" className="flex items-center gap-2">
             <Target className="h-4 w-4" />
             Tracker
           </TabsTrigger>
-          <TabsTrigger value="dagboek" className="flex items-center gap-2">
+          <TabsTrigger value="lifestyle" className="flex items-center gap-2">
+            <Activity className="h-4 w-4" />
+            Lifestyle
+          </TabsTrigger>
+          <TabsTrigger value="database" className="flex items-center gap-2">
             <BarChart3 className="h-4 w-4" />
             Database
           </TabsTrigger>
@@ -376,13 +394,14 @@ const Tracker = () => {
                 <div className="flex justify-between items-center">
                   <span className="font-medium">Calorieën</span>
                   <span className="text-sm text-muted-foreground">
-                    {currentIntake.calories} / {macroTargets.calories} kcal
+                    {currentIntake.calories} / {currentMacros.calories} kcal
                   </span>
                 </div>
-                <Progress value={calculatePercentage(currentIntake.calories, macroTargets.calories)} className="h-3" />
-                <div className="text-right">
-                  <span className="text-xs text-muted-foreground">
-                    {macroTargets.calories - currentIntake.calories} kcal resterend
+                <Progress value={calculatePercentage(currentIntake.calories, currentMacros.calories)} className="h-3" />
+                <div className="flex justify-between text-xs text-muted-foreground">
+                  <span>{currentMacros.calories - currentIntake.calories} kcal resterend</span>
+                  <span className={currentIntake.calories > currentMacros.calories ? "text-destructive" : "text-success"}>
+                    {currentIntake.calories > currentMacros.calories ? "+" : ""}{currentIntake.calories - currentMacros.calories} kcal
                   </span>
                 </div>
               </div>
@@ -390,10 +409,10 @@ const Tracker = () => {
               {/* Macros Grid */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
                 {[
-                  { name: "Eiwitten", current: currentIntake.protein, target: macroTargets.protein, unit: "g", color: "nutrition" },
-                  { name: "Koolhydraten", current: currentIntake.carbs, target: macroTargets.carbs, unit: "g", color: "fitness" },
-                  { name: "Vetten", current: currentIntake.fat, target: macroTargets.fat, unit: "g", color: "wellness" },
-                  { name: "Vezels", current: currentIntake.fiber, target: macroTargets.fiber, unit: "g", color: "accent" }
+                  { name: "Eiwitten", current: currentIntake.protein, target: currentMacros.protein, unit: "g", color: "nutrition" },
+                  { name: "Koolhydraten", current: currentIntake.carbs, target: currentMacros.carbs, unit: "g", color: "fitness" },
+                  { name: "Vetten", current: currentIntake.fat, target: currentMacros.fat, unit: "g", color: "wellness" },
+                  { name: "Vezels", current: currentIntake.fiber, target: currentMacros.fiber, unit: "g", color: "accent" }
                 ].map((macro, index) => (
                   <div key={index} className="space-y-2">
                     <div className="text-center">
@@ -406,6 +425,11 @@ const Tracker = () => {
                       value={calculatePercentage(macro.current, macro.target)} 
                       className="h-2"
                     />
+                    <div className="text-center text-xs text-muted-foreground">
+                      <span className={macro.current > macro.target ? "text-destructive" : "text-success"}>
+                        {macro.current > macro.target ? "+" : ""}{Math.round((macro.current - macro.target) * 10) / 10}{macro.unit}
+                      </span>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -421,43 +445,65 @@ const Tracker = () => {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {meals.map((meal) => (
-                <div 
-                  key={meal.id}
-                  className="flex items-center justify-between p-4 rounded-lg border border-border/50 hover:bg-muted/30 transition-colors cursor-pointer"
-                >
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between mb-2">
-                      <h3 className="font-medium">{meal.name}</h3>
-                      <span className="text-sm font-bold text-primary">{meal.calories} kcal</span>
+              {meals.map((meal) => {
+                const mealEntries = getMealEntries(meal.id);
+                const mealCalories = getMealCalories(meal.id);
+                
+                return (
+                  <div key={meal.id} className="p-4 rounded-lg border border-border/50 hover:bg-muted/30 transition-colors">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-medium">{meal.name}</h3>
+                        <span className="text-sm font-bold text-primary">{mealCalories} kcal</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="flex items-center text-xs text-muted-foreground">
+                          <Clock className="h-3 w-3 mr-1" />
+                          {meal.time}
+                        </div>
+                        <Button 
+                          size="sm" 
+                          variant="ghost" 
+                          onClick={() => {
+                            setSelectedMeal(meal.id);
+                            setShowFoodSelector(true);
+                          }}
+                        >
+                          <Plus className="h-4 w-4" />
+                        </Button>
+                      </div>
                     </div>
-                    <div className="flex items-center text-xs text-muted-foreground mb-1">
-                      <Clock className="h-3 w-3 mr-1" />
-                      {meal.time}
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      {meal.items.join(" • ")}
-                    </div>
+                    
+                    {/* Meal Entries */}
+                    {mealEntries.length > 0 ? (
+                      <div className="space-y-2">
+                        {mealEntries.map((entry) => (
+                          <div key={entry.id} className="flex justify-between items-center p-2 bg-muted/30 rounded text-sm">
+                            <div>
+                              <span className="font-medium">{entry.foodName}</span>
+                              <span className="text-muted-foreground ml-2">({entry.portieSize}g)</span>
+                            </div>
+                            <div className="text-right text-xs">
+                              <div className="font-medium">{entry.calories} kcal</div>
+                              <div className="text-muted-foreground">
+                                {entry.protein}p • {entry.carbs}k • {entry.fat}v
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground italic">Nog geen voedsel toegevoegd</p>
+                    )}
                   </div>
-                  <Button 
-                    size="sm" 
-                    variant="ghost" 
-                    className="ml-4"
-                    onClick={() => {
-                      setSelectedMeal(meal.id);
-                      setShowFoodSelector(true);
-                    }}
-                  >
-                    <Plus className="h-4 w-4" />
-                  </Button>
-                </div>
-              ))}
+                );
+              })}
             </CardContent>
           </Card>
 
           {/* Food Selector Modal */}
           {showFoodSelector && (
-            <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
+            <Card className="fixed inset-x-4 top-20 z-50 max-h-[80vh] overflow-hidden border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <CardTitle className="flex items-center gap-2 text-lg">
@@ -474,17 +520,33 @@ const Tracker = () => {
                   </Button>
                 </div>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input 
-                    placeholder="Zoek in voedingsdatabase..." 
-                    className="pl-10"
-                  />
+              <CardContent className="space-y-4 overflow-y-auto max-h-[60vh]">
+                <div className="flex gap-2">
+                  <div className="relative flex-1">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input 
+                      placeholder="Zoek in voedingsdatabase..." 
+                      className="pl-10"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                  </div>
+                  <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                    <SelectTrigger className="w-32">
+                      <Filter className="h-4 w-4 mr-2" />
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Alle</SelectItem>
+                      {categories.slice(1).map(cat => (
+                        <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
 
-                <div className="space-y-2 max-h-64 overflow-y-auto">
-                  {foodDatabase.map((food) => (
+                <div className="space-y-2">
+                  {filteredFood.map((food) => (
                     <div 
                       key={food.id}
                       className="flex items-center justify-between p-3 rounded-lg border border-border/50 hover:bg-muted/30 transition-colors cursor-pointer"
@@ -498,28 +560,13 @@ const Tracker = () => {
                             {food.category}
                           </Badge>
                         </div>
-                        <div className="flex gap-4 text-xs text-muted-foreground">
-                          <span className="flex items-center gap-1">
-                            <Apple className="h-3 w-3" />
-                            {food.calorieen} kcal
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <Beef className="h-3 w-3" />
-                            {food.eiwitten}g P
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <Wheat className="h-3 w-3" />
-                            {food.koolhydraten}g K
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <Droplets className="h-3 w-3" />
-                            {food.vetten}g V
-                          </span>
+                        <div className="text-xs text-muted-foreground grid grid-cols-4 gap-2">
+                          <span>{food.calorieen} kcal</span>
+                          <span>{food.eiwitten}g eiwitten</span>
+                          <span>{food.koolhydraten}g koolhydraten</span>
+                          <span>{food.vetten}g vetten</span>
                         </div>
                       </div>
-                      <Button size="sm" variant="ghost">
-                        <Plus className="h-4 w-4" />
-                      </Button>
                     </div>
                   ))}
                 </div>
@@ -528,206 +575,356 @@ const Tracker = () => {
           )}
         </TabsContent>
 
-        <TabsContent value="dagboek" className="space-y-6">
-          {/* Search & Actions */}
-          <div className="space-y-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input 
-                placeholder="Zoek voedingsmiddelen..." 
-                className="pl-10"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </div>
-
-            <div className="flex gap-2">
-              <Dialog open={isAddingFood} onOpenChange={setIsAddingFood}>
-                <DialogTrigger asChild>
-                  <Button variant="gradient" className="flex-1">
-                    <Plus className="h-4 w-4 mr-2" />
-                    Voedsel Toevoegen
+        <TabsContent value="lifestyle" className="space-y-6">
+          {/* Lifestyle Trackers */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Water Tracker */}
+            <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <Droplets className="h-5 w-5 text-primary" />
+                  Water Tracker
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-primary mb-2">
+                    {dailyTracking?.water || 0}L
+                  </div>
+                  <p className="text-sm text-muted-foreground">Vandaag gedronken</p>
+                </div>
+                <div className="flex gap-2">
+                  <Input 
+                    type="number" 
+                    step="0.1" 
+                    placeholder="0.5"
+                    value={waterIntake}
+                    onChange={(e) => setWaterIntake(parseFloat(e.target.value) || 0)}
+                  />
+                  <Button 
+                    onClick={() => {
+                      updateTracking('water', (dailyTracking?.water || 0) + waterIntake);
+                      setWaterIntake(0);
+                    }}
+                    disabled={!waterIntake}
+                  >
+                    + Toevoegen
                   </Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-md">
-                  <DialogHeader>
-                    <DialogTitle>Nieuw Voedingsmiddel</DialogTitle>
-                  </DialogHeader>
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="naam">Naam</Label>
-                      <Input
-                        id="naam"
-                        placeholder="Bijv. Havermout"
-                        value={newFood.naam}
-                        onChange={(e) => setNewFood({...newFood, naam: e.target.value})}
-                      />
-                    </div>
+                </div>
+              </CardContent>
+            </Card>
 
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="portie">Portie (g)</Label>
-                        <Input
-                          id="portie"
-                          type="number"
-                          placeholder="100"
-                          value={newFood.portie}
-                          onChange={(e) => setNewFood({...newFood, portie: e.target.value})}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="calorieen">Calorieën</Label>
-                        <Input
-                          id="calorieen"
-                          type="number"
-                          step="0.1"
-                          placeholder="389"
-                          value={newFood.calorieen}
-                          onChange={(e) => setNewFood({...newFood, calorieen: e.target.value})}
-                        />
-                      </div>
-                    </div>
+            {/* Sleep Tracker */}
+            <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <Moon className="h-5 w-5 text-primary" />
+                  Slaap Tracker
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-primary mb-2">
+                    {dailyTracking?.sleep || 0}h
+                  </div>
+                  <p className="text-sm text-muted-foreground">Afgelopen nacht</p>
+                </div>
+                <div className="flex gap-2">
+                  <Input 
+                    type="number" 
+                    step="0.5" 
+                    placeholder="8.0"
+                    value={sleepHours}
+                    onChange={(e) => setSleepHours(parseFloat(e.target.value) || 0)}
+                  />
+                  <Button 
+                    onClick={() => {
+                      updateTracking('sleep', sleepHours);
+                      setSleepHours(0);
+                    }}
+                    disabled={!sleepHours}
+                  >
+                    Vastleggen
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
 
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="eiwitten">Eiwitten (g)</Label>
-                        <Input
-                          id="eiwitten"
-                          type="number"
-                          step="0.1"
-                          placeholder="16.9"
-                          value={newFood.eiwitten}
-                          onChange={(e) => setNewFood({...newFood, eiwitten: e.target.value})}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="koolhydraten">Koolhydraten (g)</Label>
-                        <Input
-                          id="koolhydraten"
-                          type="number"
-                          step="0.1"
-                          placeholder="66.3"
-                          value={newFood.koolhydraten}
-                          onChange={(e) => setNewFood({...newFood, koolhydraten: e.target.value})}
-                        />
-                      </div>
-                    </div>
+            {/* Steps Tracker */}
+            <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <Footprints className="h-5 w-5 text-primary" />
+                  Stappen Tracker
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-primary mb-2">
+                    {dailyTracking?.steps || 0}
+                  </div>
+                  <p className="text-sm text-muted-foreground">Stappen vandaag</p>
+                </div>
+                <div className="flex gap-2">
+                  <Input 
+                    type="number" 
+                    placeholder="10000"
+                    value={stepsCount}
+                    onChange={(e) => setStepsCount(parseInt(e.target.value) || 0)}
+                  />
+                  <Button 
+                    onClick={() => {
+                      updateTracking('steps', stepsCount);
+                      setStepsCount(0);
+                    }}
+                    disabled={!stepsCount}
+                  >
+                    Update
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
 
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="vetten">Vetten (g)</Label>
-                        <Input
-                          id="vetten"
-                          type="number"
-                          step="0.1"
-                          placeholder="6.9"
-                          value={newFood.vetten}
-                          onChange={(e) => setNewFood({...newFood, vetten: e.target.value})}
-                        />
+            {/* Workout Tracker */}
+            <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <Dumbbell className="h-5 w-5 text-primary" />
+                  Workout Tracker
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-primary mb-2">
+                    {dailyTracking?.workouts?.reduce((sum, w) => sum + w.duration, 0) || 0}min
+                  </div>
+                  <p className="text-sm text-muted-foreground">Vandaag getraind</p>
+                </div>
+                
+                {dailyTracking?.workouts && dailyTracking.workouts.length > 0 && (
+                  <div className="space-y-2">
+                    {dailyTracking.workouts.map((workout, index) => (
+                      <div key={index} className="flex justify-between items-center p-2 bg-muted/30 rounded text-sm">
+                        <span className="font-medium">{workout.type}</span>
+                        <span className="text-muted-foreground">{workout.duration} min</span>
                       </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="vezels">Vezels (g)</Label>
-                        <Input
-                          id="vezels"
-                          type="number"
-                          step="0.1"
-                          placeholder="10.6"
-                          value={newFood.vezels}
-                          onChange={(e) => setNewFood({...newFood, vezels: e.target.value})}
-                        />
-                      </div>
-                    </div>
+                    ))}
+                  </div>
+                )}
 
+                <div className="space-y-2">
+                  <Select value={workoutType} onValueChange={setWorkoutType}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecteer workout type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Cardio">Cardio</SelectItem>
+                      <SelectItem value="Kracht">Kracht</SelectItem>
+                      <SelectItem value="HIIT">HIIT</SelectItem>
+                      <SelectItem value="Yoga">Yoga</SelectItem>
+                      <SelectItem value="Stretching">Stretching</SelectItem>
+                      <SelectItem value="Zwemmen">Zwemmen</SelectItem>
+                      <SelectItem value="Fietsen">Fietsen</SelectItem>
+                      <SelectItem value="Hardlopen">Hardlopen</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <div className="flex gap-2">
+                    <Input 
+                      type="number" 
+                      placeholder="Minuten"
+                      value={workoutDuration}
+                      onChange={(e) => setWorkoutDuration(parseInt(e.target.value) || 0)}
+                    />
                     <Button 
-                      onClick={addFood}
-                      className="w-full"
-                      disabled={!newFood.naam || !newFood.calorieen}
+                      onClick={() => {
+                        if (workoutType && workoutDuration) {
+                          updateTracking('workout', { type: workoutType, duration: workoutDuration });
+                          setWorkoutType("");
+                          setWorkoutDuration(0);
+                        }
+                      }}
+                      disabled={!workoutType || !workoutDuration}
                     >
-                      Voedingsmiddel Toevoegen
+                      + Toevoegen
                     </Button>
                   </div>
-                </DialogContent>
-              </Dialog>
-
-              <Button variant="outline" className="aspect-square p-0">
-                <Scan className="h-4 w-4" />
-              </Button>
-            </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
+        </TabsContent>
 
-          {/* Food Database */}
-          <div className="space-y-3">
-            {filteredFood.length === 0 ? (
-              <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
-                <CardContent className="p-8 text-center">
-                  <Apple className="h-12 w-12 mx-auto mb-4 text-muted-foreground opacity-50" />
-                  <h3 className="text-lg font-medium mb-2">Geen voedingsmiddelen gevonden</h3>
-                  <p className="text-sm text-muted-foreground mb-4">
-                    {searchQuery ? "Probeer een andere zoekterm" : "Voeg je eerste voedingsmiddel toe"}
-                  </p>
-                </CardContent>
-              </Card>
-            ) : (
-              filteredFood.map((food) => (
-                <Card key={food.id} className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm hover:shadow-md transition-all">
-                  <CardContent className="p-4">
-                    <div className="flex justify-between items-start mb-3">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
+        <TabsContent value="database" className="space-y-6">
+          {/* Database controls */}
+          <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <BarChart3 className="h-5 w-5 text-primary" />
+                  Voedingsdatabase
+                </CardTitle>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setIsAddingFood(true)}
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Voedsel Toevoegen
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input 
+                    placeholder="Zoeken in database..." 
+                    className="pl-10"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                </div>
+                <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                  <SelectTrigger className="w-40">
+                    <Filter className="h-4 w-4 mr-2" />
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Alle categorieën</SelectItem>
+                    {categories.slice(1).map(cat => (
+                      <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Button variant="outline" size="sm">
+                  <Scan className="h-4 w-4 mr-2" />
+                  Scannen
+                </Button>
+              </div>
+
+              <div className="grid gap-3">
+                {filteredFood.map((food) => (
+                  <div 
+                    key={food.id}
+                    className="flex items-center justify-between p-4 rounded-lg border border-border/50 hover:bg-muted/30 transition-colors"
+                  >
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-2">
+                        <span className="text-2xl">{food.icon}</span>
+                        <div>
                           <h3 className="font-medium">{food.naam}</h3>
                           <Badge variant="secondary" className={getCategoryColor(food.category)}>
                             {food.category}
                           </Badge>
                         </div>
-                        <p className="text-sm text-muted-foreground">Per {food.portie}g</p>
                       </div>
-                      <div className="flex gap-1">
-                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                          <Edit3 className="h-3 w-3" />
-                        </Button>
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
-                          className="h-8 w-8 p-0 text-destructive hover:text-destructive"
-                          onClick={() => deleteFood(food.id)}
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
+                      <div className="grid grid-cols-2 md:grid-cols-5 gap-2 text-xs text-muted-foreground">
+                        <span className="font-medium">📊 {food.calorieen} kcal</span>
+                        <span className="font-medium">🥩 {food.eiwitten}g eiwitten</span>
+                        <span className="font-medium">🍞 {food.koolhydraten}g koolhydraten</span>
+                        <span className="font-medium">🥑 {food.vetten}g vetten</span>
+                        <span className="font-medium">🌾 {food.vezels}g vezels</span>
                       </div>
                     </div>
+                    <div className="flex items-center gap-2">
+                      <Button variant="ghost" size="sm">
+                        <Edit3 className="h-4 w-4" />
+                      </Button>
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={() => deleteFood(food.id)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
 
-                    <div className="grid grid-cols-5 gap-2 text-xs">
-                      <div className="text-center p-2 bg-muted/30 rounded">
-                        <Apple className="h-3 w-3 mx-auto mb-1 text-primary" />
-                        <span className="block font-medium">{food.calorieen}</span>
-                        <span className="text-muted-foreground">kcal</span>
-                      </div>
-                      <div className="text-center p-2 bg-nutrition/10 rounded">
-                        <Beef className="h-3 w-3 mx-auto mb-1 text-nutrition" />
-                        <span className="block font-medium">{food.eiwitten}g</span>
-                        <span className="text-muted-foreground">eiwit</span>
-                      </div>
-                      <div className="text-center p-2 bg-fitness/10 rounded">
-                        <Wheat className="h-3 w-3 mx-auto mb-1 text-fitness" />
-                        <span className="block font-medium">{food.koolhydraten}g</span>
-                        <span className="text-muted-foreground">kh</span>
-                      </div>
-                      <div className="text-center p-2 bg-wellness/10 rounded">
-                        <Droplets className="h-3 w-3 mx-auto mb-1 text-wellness" />
-                        <span className="block font-medium">{food.vetten}g</span>
-                        <span className="text-muted-foreground">vet</span>
-                      </div>
-                      <div className="text-center p-2 bg-accent/10 rounded">
-                        <div className="h-3 w-3 mx-auto mb-1 bg-accent rounded-full"></div>
-                        <span className="block font-medium">{food.vezels}g</span>
-                        <span className="text-muted-foreground">vezel</span>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))
-            )}
-          </div>
+          {/* Add Food Dialog */}
+          <Dialog open={isAddingFood} onOpenChange={setIsAddingFood}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Nieuw Voedsel Toevoegen</DialogTitle>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="naam" className="text-right">Naam</Label>
+                  <Input
+                    id="naam"
+                    value={newFood.naam}
+                    onChange={(e) => setNewFood({ ...newFood, naam: e.target.value })}
+                    className="col-span-3"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="calorieen" className="text-right">Calorieën</Label>
+                  <Input
+                    id="calorieen"
+                    type="number"
+                    value={newFood.calorieen}
+                    onChange={(e) => setNewFood({ ...newFood, calorieen: e.target.value })}
+                    className="col-span-3"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="eiwitten" className="text-right">Eiwitten (g)</Label>
+                  <Input
+                    id="eiwitten"
+                    type="number"
+                    step="0.1"
+                    value={newFood.eiwitten}
+                    onChange={(e) => setNewFood({ ...newFood, eiwitten: e.target.value })}
+                    className="col-span-3"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="koolhydraten" className="text-right">Koolhydraten (g)</Label>
+                  <Input
+                    id="koolhydraten"
+                    type="number"
+                    step="0.1"
+                    value={newFood.koolhydraten}
+                    onChange={(e) => setNewFood({ ...newFood, koolhydraten: e.target.value })}
+                    className="col-span-3"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="vetten" className="text-right">Vetten (g)</Label>
+                  <Input
+                    id="vetten"
+                    type="number"
+                    step="0.1"
+                    value={newFood.vetten}
+                    onChange={(e) => setNewFood({ ...newFood, vetten: e.target.value })}
+                    className="col-span-3"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="vezels" className="text-right">Vezels (g)</Label>
+                  <Input
+                    id="vezels"
+                    type="number"
+                    step="0.1"
+                    value={newFood.vezels}
+                    onChange={(e) => setNewFood({ ...newFood, vezels: e.target.value })}
+                    className="col-span-3"
+                  />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => setIsAddingFood(false)}>
+                  Annuleren
+                </Button>
+                <Button onClick={addFood}>
+                  Toevoegen
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
         </TabsContent>
 
         <TabsContent value="historie" className="space-y-6">
@@ -735,16 +932,33 @@ const Tracker = () => {
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-lg">
                 <Calendar className="h-5 w-5 text-primary" />
-                Voedingshistorie
+                Voedsel Historie
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-center py-12 text-muted-foreground">
-                <BarChart3 className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                <h3 className="text-lg font-medium mb-2">Binnenkort Beschikbaar</h3>
-                <p className="text-sm">
-                  Hier kun je binnenkort je complete voedingshistorie bekijken met grafieken en trends.
-                </p>
+              <div className="space-y-4">
+                {todayMealEntries.length > 0 ? (
+                  todayMealEntries.map((entry) => (
+                    <div key={entry.id} className="flex justify-between items-center p-3 border border-border/50 rounded-lg">
+                      <div>
+                        <h4 className="font-medium">{entry.foodName}</h4>
+                        <p className="text-sm text-muted-foreground">
+                          {entry.mealType} • {entry.portieSize}g • {entry.date}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-bold text-primary">{entry.calories} kcal</div>
+                        <div className="text-xs text-muted-foreground">
+                          {entry.protein}p • {entry.carbs}k • {entry.fat}v
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-center text-muted-foreground py-8">
+                    Nog geen voedsel gelogd voor vandaag
+                  </p>
+                )}
               </div>
             </CardContent>
           </Card>

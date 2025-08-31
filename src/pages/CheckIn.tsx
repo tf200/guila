@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { adjustMacrosBasedOnProgress } from "@/utils/macroCalculator";
+import { useAppData } from "@/hooks/useAppData";
 
 const CheckIn = () => {
   const [weight, setWeight] = useState("");
@@ -19,13 +20,8 @@ const CheckIn = () => {
     fat: 70,
     fiber: 25
   });
-  const [checkInHistory, setCheckInHistory] = useState<any[]>([]);
-
-  useEffect(() => {
-    // Load check-in history from localStorage
-    const existingCheckIns = JSON.parse(localStorage.getItem('checkins') || '[]');
-    setCheckInHistory(existingCheckIns);
-  }, []);
+  
+  const { checkIns, addCheckIn, currentMacros } = useAppData();
 
   const handleSubmit = () => {
     if (weight && bodyFat) {
@@ -46,7 +42,7 @@ const CheckIn = () => {
       const newMacros = adjustMacrosBasedOnProgress(currentMacros, weightChange, targetWeightChange);
       setAdjustedMacros(newMacros);
       
-      // Save to localStorage (mock database)
+      // Save using the app data hook
       const checkInData = {
         date: new Date().toISOString(),
         weight: parseFloat(weight),
@@ -54,10 +50,7 @@ const CheckIn = () => {
         macros: newMacros
       };
       
-      const existingCheckIns = JSON.parse(localStorage.getItem('checkins') || '[]');
-      existingCheckIns.push(checkInData);
-      localStorage.setItem('checkins', JSON.stringify(existingCheckIns));
-      localStorage.setItem('currentMacros', JSON.stringify(newMacros));
+      addCheckIn(checkInData);
       localStorage.setItem('currentWeight', weight);
       
       setIsSubmitted(true);
@@ -65,12 +58,22 @@ const CheckIn = () => {
     }
   };
 
-  const weeklyData = [
-    { week: "Week 1", weight: 76.5, change: 0 },
-    { week: "Week 2", weight: 75.8, change: -0.7 },
-    { week: "Week 3", weight: 75.2, change: -0.6 },
-    { week: "Week 4", weight: 74.8, change: -0.4 },
-  ];
+  // Generate weekly data from check-ins
+  const weeklyData = checkIns.length > 0 
+    ? checkIns.slice(-4).map((checkIn, index, arr) => {
+        const prevWeight = index > 0 ? arr[index - 1].weight : checkIn.weight;
+        return {
+          week: `Week ${index + 1}`,
+          weight: checkIn.weight,
+          change: index > 0 ? Math.round((checkIn.weight - prevWeight) * 10) / 10 : 0
+        };
+      })
+    : [
+        { week: "Week 1", weight: 76.5, change: 0 },
+        { week: "Week 2", weight: 75.8, change: -0.7 },
+        { week: "Week 3", weight: 75.2, change: -0.6 },
+        { week: "Week 4", weight: 74.8, change: -0.4 },
+      ];
 
   if (isSubmitted) {
     return (
