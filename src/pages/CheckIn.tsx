@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { Scale, TrendingDown, TrendingUp, Calendar, CheckCircle, Calculator, BarChart3 } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { format, subWeeks, startOfWeek } from "date-fns";
+import { nl } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -62,17 +64,39 @@ const CheckIn = () => {
   const weeklyData = checkIns.length > 0 
     ? checkIns.slice(-4).map((checkIn, index, arr) => {
         const prevWeight = index > 0 ? arr[index - 1].weight : checkIn.weight;
+        const checkInDate = new Date(checkIn.date);
         return {
           week: `Week ${index + 1}`,
+          date: format(checkInDate, "d MMM yyyy", { locale: nl }),
           weight: checkIn.weight,
           change: index > 0 ? Math.round((checkIn.weight - prevWeight) * 10) / 10 : 0
         };
       })
     : [
-        { week: "Week 1", weight: 76.5, change: 0 },
-        { week: "Week 2", weight: 75.8, change: -0.7 },
-        { week: "Week 3", weight: 75.2, change: -0.6 },
-        { week: "Week 4", weight: 74.8, change: -0.4 },
+        { 
+          week: "Week 1", 
+          date: format(subWeeks(startOfWeek(new Date()), 3), "d MMM yyyy", { locale: nl }),
+          weight: 76.5, 
+          change: 0 
+        },
+        { 
+          week: "Week 2", 
+          date: format(subWeeks(startOfWeek(new Date()), 2), "d MMM yyyy", { locale: nl }),
+          weight: 75.8, 
+          change: -0.7 
+        },
+        { 
+          week: "Week 3", 
+          date: format(subWeeks(startOfWeek(new Date()), 1), "d MMM yyyy", { locale: nl }),
+          weight: 75.2, 
+          change: -0.6 
+        },
+        { 
+          week: "Week 4", 
+          date: format(startOfWeek(new Date()), "d MMM yyyy", { locale: nl }),
+          weight: 74.8, 
+          change: -0.4 
+        },
       ];
 
   if (isSubmitted) {
@@ -196,10 +220,13 @@ const CheckIn = () => {
         </CardHeader>
         <CardContent className="space-y-4">
           {weeklyData.map((week, index) => (
-            <div key={index} className="flex items-center justify-between py-2 border-b border-border/30 last:border-0">
+            <div key={index} className="flex items-center justify-between py-3 border-b border-border/30 last:border-0">
               <div className="flex items-center space-x-3">
                 <div className="w-2 h-2 rounded-full bg-primary"></div>
-                <span className="text-sm font-medium">{week.week}</span>
+                <div className="flex flex-col">
+                  <span className="text-sm font-medium">{week.week}</span>
+                  <span className="text-xs text-muted-foreground">{week.date}</span>
+                </div>
               </div>
               <div className="flex items-center space-x-2">
                 <span className="text-sm font-bold">{week.weight} kg</span>
