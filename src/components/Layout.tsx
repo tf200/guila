@@ -8,6 +8,7 @@ import {
   MessageSquare,
   Menu
 } from "lucide-react";
+import ViewModeToggle from "@/components/ViewModeToggle";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -42,17 +43,20 @@ const Layout = ({ children, activeTab, onTabChange }: LayoutProps) => {
                 <p className="text-xs text-muted-foreground">Flexdiet App</p>
               </div>
             </div>
-            <button
-              onClick={() => onTabChange('profiel')}
-              className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-300 ${
-                activeTab === 'profiel'
-                  ? "bg-gradient-to-br from-primary/20 to-accent/20 text-primary"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/30"
-              }`}
-            >
-              <User size={20} />
-              <span className="text-sm font-medium">Profiel</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <ViewModeToggle />
+              <button
+                onClick={() => onTabChange('profiel')}
+                className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-300 ${
+                  activeTab === 'profiel'
+                    ? "bg-gradient-to-br from-primary/20 to-accent/20 text-primary"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted/30"
+                }`}
+              >
+                <User size={20} />
+                <span className="text-sm font-medium">Profiel</span>
+              </button>
+            </div>
           </div>
         </div>
       </header>

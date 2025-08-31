@@ -1,5 +1,7 @@
 import { useState } from "react";
 import Layout from "@/components/Layout";
+import MobileLayout from "@/components/MobileLayout";
+import { useViewMode } from "@/contexts/ViewModeContext";
 import Dashboard from "@/pages/Dashboard";
 import Profiel from "@/pages/Profiel";
 import CheckIn from "@/pages/CheckIn";
@@ -10,6 +12,7 @@ import Coaching from "@/pages/Coaching";
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState("dashboard");
+  const { viewMode } = useViewMode();
 
   const renderContent = () => {
     switch (activeTab) {
@@ -32,10 +35,12 @@ const Index = () => {
     }
   };
 
+  const LayoutComponent = viewMode === 'mobile' ? MobileLayout : Layout;
+  
   return (
-    <Layout activeTab={activeTab} onTabChange={setActiveTab}>
+    <LayoutComponent activeTab={activeTab} onTabChange={setActiveTab}>
       {renderContent()}
-    </Layout>
+    </LayoutComponent>
   );
 };
 
