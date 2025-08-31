@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { User, Target, Calculator, CheckCircle, Edit3, Save } from "lucide-react";
+import PhysicalAvatar from "@/components/PhysicalAvatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -128,8 +129,13 @@ const Profiel = () => {
         return (
           <div className="space-y-6">
             <div className="text-center mb-6">
-              <div className="w-16 h-16 bg-gradient-to-br from-fitness to-blue-400 rounded-full mx-auto mb-4 flex items-center justify-center">
-                <Calculator className="h-8 w-8 text-white" />
+              <div className="mb-4">
+                <PhysicalAvatar 
+                  weight={parseFloat(formData.gewicht) || 70}
+                  height={parseFloat(formData.lengte) || 175}
+                  bodyType={formData.lichaamType}
+                  size="lg"
+                />
               </div>
               <h2 className="text-2xl font-bold mb-2">Lichaamsgegevens</h2>
               <p className="text-muted-foreground">Deze gegevens helpen ons je macro's te berekenen</p>
@@ -229,6 +235,12 @@ const Profiel = () => {
                     label: "Op gewicht blijven", 
                     desc: "Huidige gewicht en vorm behouden",
                     emoji: "⚖️"
+                  },
+                  { 
+                    value: "reverse-diet", 
+                    label: "Reverse Diet", 
+                    desc: "Geleidelijk calorieën verhogen na een dieet",
+                    emoji: "🔄"
                   }
                 ].map((goal) => (
                   <div key={goal.value} className="flex items-center space-x-3 p-4 rounded-lg border border-border hover:bg-muted/50">
@@ -258,11 +270,11 @@ const Profiel = () => {
                   </CardContent>
                 </Card>
 
-                {(formData.doel === "afvallen" || formData.doel === "aankomen") && (
+                {(formData.doel === "afvallen" || formData.doel === "aankomen" || formData.doel === "reverse-diet") && (
                   <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
                     <CardContent className="p-4 space-y-3">
                       <Label className="text-sm font-medium">
-                        Hoeveel kg wil je {formData.doel === "afvallen" ? "afvallen" : "aankomen"} per week?
+                        Hoeveel kg wil je {formData.doel === "afvallen" ? "afvallen" : formData.doel === "aankomen" ? "aankomen" : "geleidelijk toevoegen"} per week?
                       </Label>
                       <div className="space-y-4">
                         <div className="flex justify-between text-sm text-muted-foreground">

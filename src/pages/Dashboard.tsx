@@ -14,6 +14,7 @@ import {
   Award,
   BarChart3
 } from "lucide-react";
+import PhysicalAvatar from "@/components/PhysicalAvatar";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,7 +23,7 @@ import MetricCard from "@/components/MetricCard";
 import { useAppData } from "@/hooks/useAppData";
 
 const Dashboard = () => {
-  const { checkIns, currentMacros, getCurrentIntakeForDate, getDailyTrackingForDate } = useAppData();
+  const { checkIns, currentMacros, getCurrentIntakeForDate, getDailyTrackingForDate, userProfile } = useAppData();
   
   const today = new Date().toISOString().split('T')[0];
   const currentIntake = getCurrentIntakeForDate(today);
@@ -54,8 +55,16 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-6 pb-20">
-      {/* Welcome Section */}
+      {/* Welcome Section with Avatar */}
       <div className="text-center py-6">
+        <div className="mb-4">
+          <PhysicalAvatar 
+            weight={userProfile?.gewicht ? parseFloat(userProfile.gewicht) : (checkIns.length > 0 ? checkIns[checkIns.length - 1].weight : 70)}
+            height={userProfile?.lengte ? parseFloat(userProfile.lengte) : 175}
+            bodyType={userProfile?.lichaamType || "mesomorph"}
+            size="md"
+          />
+        </div>
         <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent mb-2">
           Welkom terug! 👋
         </h1>
@@ -317,6 +326,63 @@ const Dashboard = () => {
           </div>
         </CardContent>
       </Card>
+
+      {/* Goal Progress Chart */}
+      {userProfile?.doel && (
+        <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Target className="h-5 w-5 text-primary" />
+              Doelvoortgang - {userProfile.doel === "afvallen" ? "Afvallen" : 
+                              userProfile.doel === "aankomen" ? "Aankomen" : 
+                              userProfile.doel === "spiermassa" ? "Spiermassa" : 
+                              userProfile.doel === "reverse-diet" ? "Reverse Diet" : "Onderhouden"}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="space-y-1">
+                  <p className="text-sm font-medium">Huidige Voortgang</p>
+                  <p className="text-2xl font-bold text-primary">
+                    {checkIns.length > 0 ? `${checkIns[checkIns.length - 1].weight} kg` : "74.8 kg"}
+                  </p>
+                </div>
+                <div className="space-y-1 text-right">
+                  <p className="text-sm font-medium">Streefdoel</p>
+                  <p className="text-2xl font-bold text-accent">
+                    {userProfile.doel === "afvallen" ? "70.0 kg" : 
+                     userProfile.doel === "aankomen" ? "80.0 kg" : 
+                     userProfile.doel === "reverse-diet" ? "75.0 kg" : "Huidig"}
+                  </p>
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span>Voortgang naar doel</span>
+                  <span>
+                    {userProfile.doel === "afvallen" ? "68%" : 
+                     userProfile.doel === "aankomen" ? "42%" : 
+                     userProfile.doel === "reverse-diet" ? "85%" : "100%"}
+                  </span>
+                </div>
+                <Progress 
+                  value={userProfile.doel === "afvallen" ? 68 : 
+                         userProfile.doel === "aankomen" ? 42 : 
+                         userProfile.doel === "reverse-diet" ? 85 : 100} 
+                  className="h-3" 
+                />
+                <p className="text-xs text-muted-foreground text-center">
+                  {userProfile.doel === "afvallen" ? "Nog 4.8 kg te gaan!" : 
+                   userProfile.doel === "aankomen" ? "Nog 5.2 kg te gaan!" : 
+                   userProfile.doel === "reverse-diet" ? "Bijna op doelgewicht!" : "Doel bereikt!"}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Recent Activity */}
       <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
