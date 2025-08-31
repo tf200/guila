@@ -31,6 +31,13 @@ export interface CheckInData {
   date: string;
   weight: number;
   bodyFat: number;
+  reflection: {
+    stressLevel: number; // 1-10
+    sleepQuality: number; // 1-10
+    energyLevel: number; // 1-10
+    hungerLevel: number; // 1-10
+    compliance: number; // 1-10 "Hoe goed hield je je aan je plan?"
+  };
   macros: {
     calories: number;
     protein: number;

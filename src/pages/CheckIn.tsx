@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Scale, TrendingDown, TrendingUp, Calendar, CheckCircle, Calculator, BarChart3 } from "lucide-react";
+import { Scale, TrendingDown, TrendingUp, Calendar, CheckCircle, Calculator, BarChart3, Brain, Moon, Zap, Coffee, Target } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { format, subWeeks, startOfWeek } from "date-fns";
 import { nl } from "date-fns/locale";
@@ -8,13 +8,22 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
+import { Slider } from "@/components/ui/slider";
 import { adjustMacrosBasedOnProgress } from "@/utils/macroCalculator";
 import { useAppData } from "@/hooks/useAppData";
 
 const CheckIn = () => {
   const [weight, setWeight] = useState("");
   const [bodyFat, setBodyFat] = useState("");
+  const [showReflection, setShowReflection] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [reflection, setReflection] = useState({
+    stressLevel: 5,
+    sleepQuality: 5,
+    energyLevel: 5,
+    hungerLevel: 5,
+    compliance: 5
+  });
   const [adjustedMacros, setAdjustedMacros] = useState({
     calories: 2050,
     protein: 145,
@@ -25,39 +34,44 @@ const CheckIn = () => {
   
   const { checkIns, addCheckIn, currentMacros } = useAppData();
 
-  const handleSubmit = () => {
+  const handleWeightSubmit = () => {
     if (weight && bodyFat) {
-      // Calculate weight change from last week (mock data)
-      const lastWeekWeight = 74.8;
-      const weightChange = parseFloat(weight) - lastWeekWeight;
-      const targetWeightChange = -0.5; // Target: lose 0.5kg per week
-      
-      // Adjust macros based on progress
-      const currentMacros = {
-        calories: 2100,
-        protein: 140,
-        carbs: 220,
-        fat: 75,
-        fiber: 25
-      };
-      
-      const newMacros = adjustMacrosBasedOnProgress(currentMacros, weightChange, targetWeightChange);
-      setAdjustedMacros(newMacros);
-      
-      // Save using the app data hook
-      const checkInData = {
-        date: new Date().toISOString(),
-        weight: parseFloat(weight),
-        bodyFat: parseFloat(bodyFat),
-        macros: newMacros
-      };
-      
-      addCheckIn(checkInData);
-      localStorage.setItem('currentWeight', weight);
-      
-      setIsSubmitted(true);
-      console.log("Check-in submitted and macros updated:", checkInData);
+      setShowReflection(true);
     }
+  };
+
+  const handleFinalSubmit = () => {
+    // Calculate weight change from last week (mock data)
+    const lastWeekWeight = 74.8;
+    const weightChange = parseFloat(weight) - lastWeekWeight;
+    const targetWeightChange = -0.5; // Target: lose 0.5kg per week
+    
+    // Adjust macros based on progress
+    const currentMacros = {
+      calories: 2100,
+      protein: 140,
+      carbs: 220,
+      fat: 75,
+      fiber: 25
+    };
+    
+    const newMacros = adjustMacrosBasedOnProgress(currentMacros, weightChange, targetWeightChange);
+    setAdjustedMacros(newMacros);
+    
+    // Save using the app data hook
+    const checkInData = {
+      date: new Date().toISOString(),
+      weight: parseFloat(weight),
+      bodyFat: parseFloat(bodyFat),
+      reflection,
+      macros: newMacros
+    };
+    
+    addCheckIn(checkInData);
+    localStorage.setItem('currentWeight', weight);
+    
+    setIsSubmitted(true);
+    console.log("Check-in submitted and macros updated:", checkInData);
   };
 
   // Generate weekly data from check-ins
@@ -256,48 +270,185 @@ const CheckIn = () => {
       </Card>
 
       {/* Check-in Form */}
-      <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-lg">Nieuwe Check-in</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="weight">Huidig Gewicht (kg)</Label>
-            <Input
-              id="weight"
-              type="number"
-              step="0.1"
-              placeholder="74.5"
-              value={weight}
-              onChange={(e) => setWeight(e.target.value)}
-            />
-          </div>
+      {!showReflection ? (
+        <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg">Nieuwe Check-in</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="weight">Huidig Gewicht (kg)</Label>
+              <Input
+                id="weight"
+                type="number"
+                step="0.1"
+                placeholder="74.5"
+                value={weight}
+                onChange={(e) => setWeight(e.target.value)}
+              />
+            </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="bodyfat">Lichaamsvetpercentage (%)</Label>
-            <Input
-              id="bodyfat"
-              type="number"
-              step="0.1"
-              placeholder="15.2"
-              value={bodyFat}
-              onChange={(e) => setBodyFat(e.target.value)}
-            />
-            <p className="text-xs text-muted-foreground">
-              Gebruik een weegschaal met bioëlektrische impedantie of de huidplooimeting
+            <div className="space-y-2">
+              <Label htmlFor="bodyfat">Lichaamsvetpercentage (%)</Label>
+              <Input
+                id="bodyfat"
+                type="number"
+                step="0.1"
+                placeholder="15.2"
+                value={bodyFat}
+                onChange={(e) => setBodyFat(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">
+                Gebruik een weegschaal met bioëlektrische impedantie of de huidplooimeting
+              </p>
+            </div>
+
+            <Button 
+              variant="gradient" 
+              className="w-full mt-6"
+              onClick={handleWeightSubmit}
+              disabled={!weight || !bodyFat}
+            >
+              Verder naar Reflectie
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Brain className="h-5 w-5 text-primary" />
+              Wekelijkse Reflectie
+            </CardTitle>
+            <p className="text-sm text-muted-foreground">
+              Geef je ervaring van deze week weer (1 = laag, 10 = hoog)
             </p>
-          </div>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {/* Stress Level */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <Brain className="h-4 w-4 text-primary" />
+                <Label className="flex-1">Stressniveau deze week</Label>
+                <span className="text-sm font-medium text-primary">{reflection.stressLevel}</span>
+              </div>
+              <Slider
+                value={[reflection.stressLevel]}
+                onValueChange={(value) => setReflection(prev => ({ ...prev, stressLevel: value[0] }))}
+                max={10}
+                min={1}
+                step={1}
+                className="w-full"
+              />
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>Laag stress</span>
+                <span>Hoog stress</span>
+              </div>
+            </div>
 
-          <Button 
-            variant="gradient" 
-            className="w-full mt-6"
-            onClick={handleSubmit}
-            disabled={!weight || !bodyFat}
-          >
-            Check-in Voltooien
-          </Button>
-        </CardContent>
-      </Card>
+            {/* Sleep Quality */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <Moon className="h-4 w-4 text-primary" />
+                <Label className="flex-1">Slaapkwaliteit</Label>
+                <span className="text-sm font-medium text-primary">{reflection.sleepQuality}</span>
+              </div>
+              <Slider
+                value={[reflection.sleepQuality]}
+                onValueChange={(value) => setReflection(prev => ({ ...prev, sleepQuality: value[0] }))}
+                max={10}
+                min={1}
+                step={1}
+                className="w-full"
+              />
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>Slecht</span>
+                <span>Uitstekend</span>
+              </div>
+            </div>
+
+            {/* Energy Level */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <Zap className="h-4 w-4 text-primary" />
+                <Label className="flex-1">Energielevel</Label>
+                <span className="text-sm font-medium text-primary">{reflection.energyLevel}</span>
+              </div>
+              <Slider
+                value={[reflection.energyLevel]}
+                onValueChange={(value) => setReflection(prev => ({ ...prev, energyLevel: value[0] }))}
+                max={10}
+                min={1}
+                step={1}
+                className="w-full"
+              />
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>Laag</span>
+                <span>Hoog</span>
+              </div>
+            </div>
+
+            {/* Hunger Level */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <Coffee className="h-4 w-4 text-primary" />
+                <Label className="flex-1">Hongerniveau</Label>
+                <span className="text-sm font-medium text-primary">{reflection.hungerLevel}</span>
+              </div>
+              <Slider
+                value={[reflection.hungerLevel]}
+                onValueChange={(value) => setReflection(prev => ({ ...prev, hungerLevel: value[0] }))}
+                max={10}
+                min={1}
+                step={1}
+                className="w-full"
+              />
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>Geen honger</span>
+                <span>Veel honger</span>
+              </div>
+            </div>
+
+            {/* Compliance */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <Target className="h-4 w-4 text-primary" />
+                <Label className="flex-1">Hoe goed hield je je aan je plan?</Label>
+                <span className="text-sm font-medium text-primary">{reflection.compliance}</span>
+              </div>
+              <Slider
+                value={[reflection.compliance]}
+                onValueChange={(value) => setReflection(prev => ({ ...prev, compliance: value[0] }))}
+                max={10}
+                min={1}
+                step={1}
+                className="w-full"
+              />
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>Slecht</span>
+                <span>Perfect</span>
+              </div>
+            </div>
+
+            <div className="flex gap-3 mt-6">
+              <Button 
+                variant="outline" 
+                className="flex-1"
+                onClick={() => setShowReflection(false)}
+              >
+                Terug
+              </Button>
+              <Button 
+                variant="gradient" 
+                className="flex-1"
+                onClick={handleFinalSubmit}
+              >
+                Check-in Voltooien
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Weekly Target */}
       <Card className="bg-gradient-to-br from-primary/10 to-accent/10 border-primary/20">
