@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Scale, TrendingDown, TrendingUp, Calendar, CheckCircle, Calculator } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Scale, TrendingDown, TrendingUp, Calendar, CheckCircle, Calculator, BarChart3 } from "lucide-react";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -18,6 +19,13 @@ const CheckIn = () => {
     fat: 70,
     fiber: 25
   });
+  const [checkInHistory, setCheckInHistory] = useState<any[]>([]);
+
+  useEffect(() => {
+    // Load check-in history from localStorage
+    const existingCheckIns = JSON.parse(localStorage.getItem('checkins') || '[]');
+    setCheckInHistory(existingCheckIns);
+  }, []);
 
   const handleSubmit = () => {
     if (weight && bodyFat) {
@@ -139,12 +147,48 @@ const CheckIn = () => {
         </p>
       </div>
 
+      {/* Progress Chart */}
+      <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <BarChart3 className="h-5 w-5 text-primary" />
+            Gewichtsvoortgang
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={weeklyData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis dataKey="week" stroke="hsl(var(--muted-foreground))" />
+                <YAxis stroke="hsl(var(--muted-foreground))" />
+                <Tooltip 
+                  contentStyle={{ 
+                    backgroundColor: 'hsl(var(--card))', 
+                    border: '1px solid hsl(var(--border))',
+                    borderRadius: '8px'
+                  }}
+                />
+                <Line 
+                  type="monotone" 
+                  dataKey="weight" 
+                  stroke="hsl(var(--primary))" 
+                  strokeWidth={3}
+                  dot={{ fill: 'hsl(var(--primary))', strokeWidth: 2, r: 4 }}
+                  activeDot={{ r: 6, stroke: 'hsl(var(--primary))', strokeWidth: 2 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Progress Overview */}
       <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-lg">
             <Calendar className="h-5 w-5 text-primary" />
-            Je Voortgang
+            Wekelijkse Details
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">

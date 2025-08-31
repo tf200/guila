@@ -11,14 +11,34 @@ import {
   Flame,
   Droplets,
   Timer,
-  Award
+  Award,
+  BarChart3
 } from "lucide-react";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import MetricCard from "@/components/MetricCard";
 
 const Dashboard = () => {
+  // Mock data for charts
+  const weeklyProgress = [
+    { day: 'Ma', calories: 2050, target: 2100 },
+    { day: 'Di', calories: 1890, target: 2100 },
+    { day: 'Wo', calories: 2180, target: 2100 },
+    { day: 'Do', calories: 2010, target: 2100 },
+    { day: 'Vr', calories: 2230, target: 2100 },
+    { day: 'Za', calories: 1950, target: 2100 },
+    { day: 'Zo', calories: 1850, target: 2100 },
+  ];
+
+  const weightProgress = [
+    { week: 'Week 1', weight: 76.5 },
+    { week: 'Week 2', weight: 75.8 },
+    { week: 'Week 3', weight: 75.2 },
+    { week: 'Week 4', weight: 74.8 },
+  ];
+
   return (
     <div className="space-y-6 pb-20">
       {/* Welcome Section */}
@@ -180,6 +200,72 @@ const Dashboard = () => {
           </div>
         </Card>
       </div>
+
+      {/* Weekly Calorie Chart */}
+      <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <BarChart3 className="h-5 w-5 text-primary" />
+            Calorie Voortgang Deze Week
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={weeklyProgress}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis dataKey="day" stroke="hsl(var(--muted-foreground))" />
+                <YAxis stroke="hsl(var(--muted-foreground))" />
+                <Tooltip 
+                  contentStyle={{ 
+                    backgroundColor: 'hsl(var(--card))', 
+                    border: '1px solid hsl(var(--border))',
+                    borderRadius: '8px'
+                  }}
+                />
+                <Bar dataKey="calories" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="target" fill="hsl(var(--muted))" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Weight Progress Chart */}
+      <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Scale className="h-5 w-5 text-primary" />
+            Gewichtsvoortgang
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={weightProgress}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <XAxis dataKey="week" stroke="hsl(var(--muted-foreground))" />
+                <YAxis stroke="hsl(var(--muted-foreground))" />
+                <Tooltip 
+                  contentStyle={{ 
+                    backgroundColor: 'hsl(var(--card))', 
+                    border: '1px solid hsl(var(--border))',
+                    borderRadius: '8px'
+                  }}
+                />
+                <Line 
+                  type="monotone" 
+                  dataKey="weight" 
+                  stroke="hsl(var(--success))" 
+                  strokeWidth={3}
+                  dot={{ fill: 'hsl(var(--success))', strokeWidth: 2, r: 4 }}
+                  activeDot={{ r: 6, stroke: 'hsl(var(--success))', strokeWidth: 2 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Recent Activity */}
       <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">

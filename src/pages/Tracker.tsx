@@ -52,7 +52,8 @@ const Tracker = () => {
       vetten: 6.9,
       vezels: 10.6,
       portie: 100,
-      category: "Granen"
+      category: "Granen",
+      icon: "🌾"
     },
     {
       id: 2,
@@ -63,7 +64,8 @@ const Tracker = () => {
       vetten: 3.6,
       vezels: 0,
       portie: 100,
-      category: "Vlees"
+      category: "Vlees",
+      icon: "🍗"
     },
     {
       id: 3,
@@ -74,7 +76,8 @@ const Tracker = () => {
       vetten: 0.3,
       vezels: 2.6,
       portie: 100,
-      category: "Fruit"
+      category: "Fruit",
+      icon: "🍌"
     },
     {
       id: 4,
@@ -85,7 +88,80 @@ const Tracker = () => {
       vetten: 49.9,
       vezels: 12.5,
       portie: 100,
-      category: "Noten"
+      category: "Noten",
+      icon: "🥜"
+    },
+    {
+      id: 5,
+      naam: "Zalm",
+      calorieen: 208,
+      eiwitten: 25.4,
+      koolhydraten: 0,
+      vetten: 12.4,
+      vezels: 0,
+      portie: 100,
+      category: "Vis",
+      icon: "🐟"
+    },
+    {
+      id: 6,
+      naam: "Avocado",
+      calorieen: 160,
+      eiwitten: 2,
+      koolhydraten: 8.5,
+      vetten: 14.7,
+      vezels: 6.7,
+      portie: 100,
+      category: "Fruit",
+      icon: "🥑"
+    },
+    {
+      id: 7,
+      naam: "Spinazie",
+      calorieen: 23,
+      eiwitten: 2.9,
+      koolhydraten: 3.6,
+      vetten: 0.4,
+      vezels: 2.2,
+      portie: 100,
+      category: "Groenten",
+      icon: "🥬"
+    },
+    {
+      id: 8,
+      naam: "Volkoren Brood",
+      calorieen: 247,
+      eiwitten: 13,
+      koolhydraten: 41,
+      vetten: 4.2,
+      vezels: 7,
+      portie: 100,
+      category: "Granen",
+      icon: "🍞"
+    },
+    {
+      id: 9,
+      naam: "Griekse Yoghurt",
+      calorieen: 59,
+      eiwitten: 10,
+      koolhydraten: 3.6,
+      vetten: 0.4,
+      vezels: 0,
+      portie: 100,
+      category: "Zuivel",
+      icon: "🥛"
+    },
+    {
+      id: 10,
+      naam: "Eieren",
+      calorieen: 155,
+      eiwitten: 13,
+      koolhydraten: 1.1,
+      vetten: 11,
+      vezels: 0,
+      portie: 100,
+      category: "Eieren",
+      icon: "🥚"
     }
   ]);
   
@@ -97,13 +173,13 @@ const Tracker = () => {
     fiber: 25
   };
 
-  const currentIntake = {
+  const [currentIntake, setCurrentIntake] = useState({
     calories: 1850,
     protein: 120,
     carbs: 180,
     fat: 45,
     fiber: 18
-  };
+  });
 
   const meals = [
     {
@@ -169,7 +245,8 @@ const Tracker = () => {
       vetten: parseFloat(newFood.vetten),
       vezels: parseFloat(newFood.vezels),
       portie: parseInt(newFood.portie),
-      category: "Aangepast"
+      category: "Aangepast",
+      icon: "🍽️"
     };
     
     setFoodDatabase([...foodDatabase, food]);
@@ -193,16 +270,36 @@ const Tracker = () => {
     const colors: { [key: string]: string } = {
       "Granen": "bg-amber-100 text-amber-800",
       "Vlees": "bg-red-100 text-red-800", 
+      "Vis": "bg-blue-100 text-blue-800",
       "Fruit": "bg-green-100 text-green-800",
+      "Groenten": "bg-emerald-100 text-emerald-800",
       "Noten": "bg-orange-100 text-orange-800",
+      "Zuivel": "bg-purple-100 text-purple-800",
+      "Eieren": "bg-yellow-100 text-yellow-800",
       "Aangepast": "bg-blue-100 text-blue-800"
     };
     return colors[category] || "bg-gray-100 text-gray-800";
   };
 
-  const addFoodToMeal = (food: any, mealId: string) => {
-    // Here you would add the food to the meal
-    console.log(`Adding ${food.naam} to ${mealId}`);
+  const addFoodToMeal = (food: any, mealId: string, portieSize: number = 100) => {
+    // Calculate macros based on portion size
+    const factor = portieSize / 100;
+    const addedCalories = food.calorieen * factor;
+    const addedProtein = food.eiwitten * factor;
+    const addedCarbs = food.koolhydraten * factor;
+    const addedFat = food.vetten * factor;
+    const addedFiber = food.vezels * factor;
+
+    // Update current intake
+    setCurrentIntake(prev => ({
+      calories: Math.round(prev.calories + addedCalories),
+      protein: Math.round((prev.protein + addedProtein) * 10) / 10,
+      carbs: Math.round((prev.carbs + addedCarbs) * 10) / 10,
+      fat: Math.round((prev.fat + addedFat) * 10) / 10,
+      fiber: Math.round((prev.fiber + addedFiber) * 10) / 10
+    }));
+
+    console.log(`Added ${food.naam} (${portieSize}g) to ${mealId}`);
     setShowFoodSelector(false);
   };
 
@@ -395,6 +492,7 @@ const Tracker = () => {
                     >
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
+                          <span className="text-lg">{food.icon}</span>
                           <h4 className="font-medium">{food.naam}</h4>
                           <Badge variant="secondary" className={getCategoryColor(food.category)}>
                             {food.category}
