@@ -59,12 +59,14 @@ const Tracker = () => {
   const [workoutDuration, setWorkoutDuration] = useState(0);
 
   const { 
-    currentMacros, 
     addMealEntry, 
     getMealEntriesForDate, 
     getCurrentIntakeForDate, 
     updateDailyTracking, 
-    getDailyTrackingForDate 
+    getDailyTrackingForDate,
+    getMacrosForDate,
+    getDayType,
+    cyclingSettings
   } = useAppData();
   
   const [foodDatabase, setFoodDatabase] = useState<FoodItem[]>([
@@ -197,6 +199,11 @@ const Tracker = () => {
   const currentIntake = getCurrentIntakeForDate(currentDateString);
   const todayMealEntries = getMealEntriesForDate(currentDateString);
   const dailyTracking = getDailyTrackingForDate(currentDateString);
+  
+  // Get date-specific macros for consistent calorie cycling
+  const selectedDateMacros = getMacrosForDate(selectedDate);
+  const selectedDayType = getDayType(selectedDate);
+  const isHighDay = selectedDayType === 'training';
 
   const meals = [
     { id: "ontbijt", name: "Ontbijt", time: "08:00" },
@@ -366,6 +373,17 @@ const Tracker = () => {
                     <Calendar className="h-4 w-4 text-primary" />
                     {formatDate(selectedDate)}
                   </div>
+                  
+                  {/* Day Type Indicator */}
+                  {cyclingSettings.enabled && (
+                    <div className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium mt-2 ${
+                      isHighDay 
+                        ? 'bg-gradient-to-r from-fitness/20 to-primary/20 text-fitness border border-fitness/30' 
+                        : 'bg-gradient-to-r from-wellness/20 to-accent/20 text-wellness border border-wellness/30'
+                    }`}>
+                      {isHighDay ? '🏋️ Hoogdag' : '🛌 Laagdag'}
+                    </div>
+                  )}
                 </div>
                 
                 <Button 
@@ -394,14 +412,14 @@ const Tracker = () => {
                 <div className="flex justify-between items-center">
                   <span className="font-medium">Calorieën</span>
                   <span className="text-sm text-muted-foreground">
-                    {currentIntake.calories} / {currentMacros.calories} kcal
+                    {currentIntake.calories} / {selectedDateMacros.calories} kcal
                   </span>
                 </div>
-                <Progress value={calculatePercentage(currentIntake.calories, currentMacros.calories)} className="h-3" />
+                <Progress value={calculatePercentage(currentIntake.calories, selectedDateMacros.calories)} className="h-3" />
                 <div className="flex justify-between text-xs text-muted-foreground">
-                  <span>{currentMacros.calories - currentIntake.calories} kcal resterend</span>
-                  <span className={currentIntake.calories > currentMacros.calories ? "text-destructive" : "text-success"}>
-                    {currentIntake.calories > currentMacros.calories ? "+" : ""}{currentIntake.calories - currentMacros.calories} kcal
+                  <span>{selectedDateMacros.calories - currentIntake.calories} kcal resterend</span>
+                  <span className={currentIntake.calories > selectedDateMacros.calories ? "text-destructive" : "text-success"}>
+                    {currentIntake.calories > selectedDateMacros.calories ? "+" : ""}{currentIntake.calories - selectedDateMacros.calories} kcal
                   </span>
                 </div>
               </div>
@@ -409,10 +427,10 @@ const Tracker = () => {
               {/* Macros Grid */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
                 {[
-                  { name: "Eiwitten", current: currentIntake.protein, target: currentMacros.protein, unit: "g", color: "nutrition" },
-                  { name: "Koolhydraten", current: currentIntake.carbs, target: currentMacros.carbs, unit: "g", color: "fitness" },
-                  { name: "Vetten", current: currentIntake.fat, target: currentMacros.fat, unit: "g", color: "wellness" },
-                  { name: "Vezels", current: currentIntake.fiber, target: currentMacros.fiber, unit: "g", color: "accent" }
+                  { name: "Eiwitten", current: currentIntake.protein, target: selectedDateMacros.protein, unit: "g", color: "nutrition" },
+                  { name: "Koolhydraten", current: currentIntake.carbs, target: selectedDateMacros.carbs, unit: "g", color: "fitness" },
+                  { name: "Vetten", current: currentIntake.fat, target: selectedDateMacros.fat, unit: "g", color: "wellness" },
+                  { name: "Vezels", current: currentIntake.fiber, target: selectedDateMacros.fiber, unit: "g", color: "accent" }
                 ].map((macro, index) => (
                   <div key={index} className="space-y-2">
                     <div className="text-center">

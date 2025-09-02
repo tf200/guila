@@ -42,10 +42,12 @@ const Dashboard = () => {
   const currentIntake = getCurrentIntakeForDate(today);
   const todayTracking = getDailyTrackingForDate(today);
   
-  // Get today's day type and macros
+  // Get today's day type and macros - ensure consistency
   const todayDayType = getDayType(todayDate);
   const todayMacros = getMacrosForDate(todayDate);
   const isHighDay = todayDayType === 'training';
+  
+  // Use todayMacros as the reference for all progress calculations to ensure consistency
   
   // Generate weekly progress from actual data with dates and day types
   const startOfCurrentWeek = startOfWeek(new Date(), { weekStartsOn: 1 }); // Monday start
