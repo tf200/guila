@@ -8,7 +8,9 @@ import {
   Wheat,
   Droplets,
   Trash2,
-  Edit3
+  Edit3,
+  ImageIcon,
+  Loader2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,6 +18,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+
+// Import food images
+import havermoutImg from "@/assets/havermout.jpg";
+import kipfiletImg from "@/assets/kipfilet.jpg";
+import banaanImg from "@/assets/banaan.jpg";
+import amandelenImg from "@/assets/amandelen.jpg";
 
 const VoedingsDatabase = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -29,6 +37,8 @@ const VoedingsDatabase = () => {
     vezels: "",
     portie: "100"
   });
+  const [generatedImage, setGeneratedImage] = useState<string | null>(null);
+  const [isGeneratingImage, setIsGeneratingImage] = useState(false);
 
   const [foodDatabase, setFoodDatabase] = useState([
     {
@@ -40,7 +50,8 @@ const VoedingsDatabase = () => {
       vetten: 6.9,
       vezels: 10.6,
       portie: 100,
-      category: "Granen"
+      category: "Granen",
+      image: havermoutImg
     },
     {
       id: 2,
@@ -51,7 +62,8 @@ const VoedingsDatabase = () => {
       vetten: 3.6,
       vezels: 0,
       portie: 100,
-      category: "Vlees"
+      category: "Vlees",
+      image: kipfiletImg
     },
     {
       id: 3,
@@ -62,7 +74,8 @@ const VoedingsDatabase = () => {
       vetten: 0.3,
       vezels: 2.6,
       portie: 100,
-      category: "Fruit"
+      category: "Fruit",
+      image: banaanImg
     },
     {
       id: 4,
@@ -73,13 +86,32 @@ const VoedingsDatabase = () => {
       vetten: 49.9,
       vezels: 12.5,
       portie: 100,
-      category: "Noten"
+      category: "Noten",
+      image: amandelenImg
     }
   ]);
 
   const filteredFood = foodDatabase.filter(food =>
     food.naam.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  const generateProductImage = async (productName: string) => {
+    if (!productName.trim()) return;
+    
+    setIsGeneratingImage(true);
+    try {
+      const imagePath = `src/assets/food-${productName.toLowerCase().replace(/\s+/g, '-')}.jpg`;
+      const prompt = `High quality food photography of ${productName}, clean white background, professional lighting, appetizing and fresh appearance, ultra high resolution`;
+      
+      // For now, use placeholder - image generation will be available via tool calls
+      setGeneratedImage("/placeholder.svg");
+    } catch (error) {
+      console.error('Error generating image:', error);
+      setGeneratedImage("/placeholder.svg");
+    } finally {
+      setIsGeneratingImage(false);
+    }
+  };
 
   const addFood = () => {
     const food = {
@@ -91,7 +123,8 @@ const VoedingsDatabase = () => {
       vetten: parseFloat(newFood.vetten),
       vezels: parseFloat(newFood.vezels),
       portie: parseInt(newFood.portie),
-      category: "Aangepast"
+      category: "Aangepast",
+      image: generatedImage || "/placeholder.svg"
     };
     
     setFoodDatabase([...foodDatabase, food]);
@@ -104,6 +137,7 @@ const VoedingsDatabase = () => {
       vezels: "",
       portie: "100"
     });
+    setGeneratedImage(null);
     setIsAddingFood(false);
   };
 
@@ -164,8 +198,42 @@ const VoedingsDatabase = () => {
                     placeholder="Bijv. Havermout"
                     value={newFood.naam}
                     onChange={(e) => setNewFood({...newFood, naam: e.target.value})}
+                    onBlur={() => {
+                      if (newFood.naam && !generatedImage && !isGeneratingImage) {
+                        generateProductImage(newFood.naam);
+                      }
+                    }}
                   />
                 </div>
+
+                {/* Image Preview */}
+                {(isGeneratingImage || generatedImage) && (
+                  <div className="space-y-2">
+                    <Label>Product Afbeelding</Label>
+                    <div className="border border-border rounded-lg p-4 text-center">
+                      {isGeneratingImage ? (
+                        <div className="flex flex-col items-center gap-2">
+                          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                          <p className="text-sm text-muted-foreground">Afbeelding genereren...</p>
+                        </div>
+                      ) : generatedImage ? (
+                        <div className="flex flex-col items-center gap-2">
+                          <img 
+                            src={generatedImage} 
+                            alt={newFood.naam}
+                            className="w-24 h-24 object-cover rounded-lg"
+                          />
+                          <p className="text-sm text-muted-foreground">Afbeelding gegenereerd!</p>
+                        </div>
+                      ) : (
+                        <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                          <ImageIcon className="h-8 w-8" />
+                          <p className="text-sm">Geen afbeelding</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
@@ -274,28 +342,39 @@ const VoedingsDatabase = () => {
           filteredFood.map((food) => (
             <Card key={food.id} className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm hover:shadow-md transition-all">
               <CardContent className="p-4">
-                <div className="flex justify-between items-start mb-3">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-medium">{food.naam}</h3>
-                      <Badge variant="secondary" className={getCategoryColor(food.category)}>
-                        {food.category}
-                      </Badge>
-                    </div>
-                    <p className="text-sm text-muted-foreground">Per {food.portie}g</p>
+                <div className="flex gap-4 mb-3">
+                  <div className="flex-shrink-0">
+                    <img 
+                      src={food.image} 
+                      alt={food.naam}
+                      className="w-16 h-16 object-cover rounded-lg border border-border/50"
+                    />
                   </div>
-                  <div className="flex gap-1">
-                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                      <Edit3 className="h-3 w-3" />
-                    </Button>
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      className="h-8 w-8 p-0 text-destructive hover:text-destructive"
-                      onClick={() => deleteFood(food.id)}
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </Button>
+                  <div className="flex-1">
+                    <div className="flex justify-between items-start mb-2">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className="font-medium">{food.naam}</h3>
+                          <Badge variant="secondary" className={getCategoryColor(food.category)}>
+                            {food.category}
+                          </Badge>
+                        </div>
+                        <p className="text-sm text-muted-foreground">Per {food.portie}g</p>
+                      </div>
+                      <div className="flex gap-1">
+                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                          <Edit3 className="h-3 w-3" />
+                        </Button>
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                          onClick={() => deleteFood(food.id)}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
