@@ -24,6 +24,9 @@ import havermoutImg from "@/assets/havermout.jpg";
 import kipfiletImg from "@/assets/kipfilet.jpg";
 import banaanImg from "@/assets/banaan.jpg";
 import amandelenImg from "@/assets/amandelen.jpg";
+import appelImg from "@/assets/food-appel.jpg";
+import rijstImg from "@/assets/food-rijst.jpg";
+import zalmImg from "@/assets/food-zalm.jpg";
 
 const VoedingsDatabase = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -95,16 +98,42 @@ const VoedingsDatabase = () => {
     food.naam.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  // Image mapping for generated foods
+  const imageMapping: { [key: string]: string } = {
+    'appel': appelImg,
+    'apple': appelImg,
+    'rijst': rijstImg,
+    'rice': rijstImg,
+    'zalm': zalmImg,
+    'salmon': zalmImg,
+    'havermout': havermoutImg,
+    'oatmeal': havermoutImg,
+    'kipfilet': kipfiletImg,
+    'chicken': kipfiletImg,
+    'banaan': banaanImg,
+    'banana': banaanImg,
+    'amandelen': amandelenImg,
+    'almonds': amandelenImg
+  };
+
   const generateProductImage = async (productName: string) => {
     if (!productName.trim()) return;
     
     setIsGeneratingImage(true);
     try {
-      const imagePath = `src/assets/food-${productName.toLowerCase().replace(/\s+/g, '-')}.jpg`;
-      const prompt = `High quality food photography of ${productName}, clean white background, professional lighting, appetizing and fresh appearance, ultra high resolution`;
+      // Simulate processing time
+      await new Promise(resolve => setTimeout(resolve, 1500));
       
-      // For now, use placeholder - image generation will be available via tool calls
-      setGeneratedImage("/placeholder.svg");
+      // Look for matching image
+      const normalizedName = productName.toLowerCase().replace(/\s+/g, '');
+      const matchedImage = imageMapping[normalizedName] || imageMapping[productName.toLowerCase()];
+      
+      if (matchedImage) {
+        setGeneratedImage(matchedImage);
+      } else {
+        // For demo, show placeholder for unknown foods
+        setGeneratedImage("/placeholder.svg");
+      }
     } catch (error) {
       console.error('Error generating image:', error);
       setGeneratedImage("/placeholder.svg");
