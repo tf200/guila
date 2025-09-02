@@ -120,19 +120,92 @@ const VoedingsDatabase = () => {
     if (!productName.trim()) return;
     
     setIsGeneratingImage(true);
+    console.log('Generating image for:', productName);
+    
     try {
       // Simulate processing time
       await new Promise(resolve => setTimeout(resolve, 1500));
       
-      // Look for matching image
+      // Look for matching image first
       const normalizedName = productName.toLowerCase().replace(/\s+/g, '');
       const matchedImage = imageMapping[normalizedName] || imageMapping[productName.toLowerCase()];
       
+      console.log('Normalized name:', normalizedName);
+      console.log('Matched image:', matchedImage);
+      
       if (matchedImage) {
         setGeneratedImage(matchedImage);
+        console.log('Using existing image:', matchedImage);
       } else {
-        // For demo, show placeholder for unknown foods
-        setGeneratedImage("/placeholder.svg");
+        // Generate a new image for unknown products
+        console.log('Generating new image for unknown product');
+        
+        // Create a simple colored placeholder with the product name
+        const canvas = document.createElement('canvas');
+        canvas.width = 200;
+        canvas.height = 200;
+        const ctx = canvas.getContext('2d');
+        
+        if (ctx) {
+          // Set background color based on product name hash
+          const hash = productName.split('').reduce((a, b) => {
+            a = ((a << 5) - a) + b.charCodeAt(0);
+            return a & a;
+          }, 0);
+          
+          const colors = [
+            'linear-gradient(135deg, #ff6b6b, #feca57)',
+            'linear-gradient(135deg, #48dbfb, #0abde3)',
+            'linear-gradient(135deg, #ff9ff3, #f368e0)',
+            'linear-gradient(135deg, #54a0ff, #2e86de)',
+            'linear-gradient(135deg, #5f27cd, #341f97)',
+            'linear-gradient(135deg, #00d2d3, #01a3a4)'
+          ];
+          
+          const colorIndex = Math.abs(hash) % colors.length;
+          
+          // Create gradient
+          const gradient = ctx.createLinearGradient(0, 0, 200, 200);
+          gradient.addColorStop(0, '#ff6b6b');
+          gradient.addColorStop(1, '#feca57');
+          
+          ctx.fillStyle = gradient;
+          ctx.fillRect(0, 0, 200, 200);
+          
+          // Add text
+          ctx.fillStyle = 'white';
+          ctx.font = 'bold 16px Arial';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          
+          // Add emoji based on product type
+          const foodEmojis: { [key: string]: string } = {
+            'fruit': '🍎',
+            'vlees': '🥩',
+            'vis': '🐟',
+            'groente': '🥬',
+            'zuivel': '🥛',
+            'graan': '🌾',
+            'noten': '🥜'
+          };
+          
+          let emoji = '🍽️';
+          Object.keys(foodEmojis).forEach(key => {
+            if (productName.toLowerCase().includes(key)) {
+              emoji = foodEmojis[key];
+            }
+          });
+          
+          ctx.font = 'bold 48px Arial';
+          ctx.fillText(emoji, 100, 80);
+          
+          ctx.font = 'bold 14px Arial';
+          ctx.fillText(productName, 100, 140);
+        }
+        
+        const dataUrl = canvas.toDataURL('image/png');
+        setGeneratedImage(dataUrl);
+        console.log('Generated placeholder image');
       }
     } catch (error) {
       console.error('Error generating image:', error);
