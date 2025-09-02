@@ -1,23 +1,35 @@
-import { useState } from "react";
-import { User, Target, Calculator, CheckCircle, Edit3, Save } from "lucide-react";
+import { useState, useEffect } from "react";
+import { User, Target, Calculator, CheckCircle, Edit3, Save, X } from "lucide-react";
 import PhysicalAvatar from "@/components/PhysicalAvatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { calculateMacros } from "@/utils/macroCalculator";
 import { useAppData } from "@/hooks/useAppData";
 import { toast } from "sonner";
 
 const Profiel = () => {
-  const { updateCurrentMacros, saveUserProfile } = useAppData();
+  const { updateCurrentMacros, saveUserProfile, userProfile, currentMacros } = useAppData();
   const [currentStep, setCurrentStep] = useState(1);
   const [isEditingMacros, setIsEditingMacros] = useState(false);
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [showCreateForm, setShowCreateForm] = useState(!userProfile);
   const [formData, setFormData] = useState({
     naam: "",
     achternaam: "",
+    email: "",
+    leeftijd: "",
+    lengte: "",
+    gewicht: "",
+    lichaamType: "",
+    doel: "",
+    kgPerWeek: 0.5
+  });
+  const [editFormData, setEditFormData] = useState({
+    naam: "",
+    achternaam: "", 
     email: "",
     leeftijd: "",
     lengte: "",
@@ -34,11 +46,263 @@ const Profiel = () => {
     fiber: 0
   });
 
+  // Initialize edit form data when userProfile changes
+  useEffect(() => {
+    if (userProfile) {
+      setEditFormData({
+        naam: userProfile.naam || "",
+        achternaam: userProfile.achternaam || "",
+        email: userProfile.email || "",
+        leeftijd: userProfile.leeftijd?.toString() || "",
+        lengte: userProfile.lengte?.toString() || "",
+        gewicht: userProfile.gewicht?.toString() || "",
+        lichaamType: userProfile.lichaamType || "",
+        doel: userProfile.doel || "",
+        kgPerWeek: userProfile.kgPerWeek || 0.5
+      });
+      setShowCreateForm(false);
+    }
+  }, [userProfile]);
+
   const totalSteps = 4;
 
   const updateFormData = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
+
+  const updateEditFormData = (field: string, value: string) => {
+    setEditFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleSaveProfile = () => {
+    const updatedProfile = {
+      ...editFormData,
+      leeftijd: parseFloat(editFormData.leeftijd),
+      lengte: parseFloat(editFormData.lengte),
+      gewicht: parseFloat(editFormData.gewicht)
+    };
+    
+    saveUserProfile(updatedProfile);
+    
+    // Recalculate macros based on updated profile
+    const userData = {
+      gewicht: parseFloat(editFormData.gewicht),
+      lengte: parseFloat(editFormData.lengte),
+      leeftijd: parseFloat(editFormData.leeftijd),
+      doel: editFormData.doel,
+      kgPerWeek: editFormData.kgPerWeek,
+      lichaamType: editFormData.lichaamType
+    };
+    const macros = calculateMacros(userData);
+    updateCurrentMacros(macros);
+    
+    setIsEditingProfile(false);
+    toast.success("Profiel succesvol bijgewerkt!");
+  };
+
+  const handleCancelEdit = () => {
+    // Reset edit form to original profile data
+    if (userProfile) {
+      setEditFormData({
+        naam: userProfile.naam || "",
+        achternaam: userProfile.achternaam || "",
+        email: userProfile.email || "",
+        leeftijd: userProfile.leeftijd?.toString() || "",
+        lengte: userProfile.lengte?.toString() || "",
+        gewicht: userProfile.gewicht?.toString() || "",
+        lichaamType: userProfile.lichaamType || "",
+        doel: userProfile.doel || "",
+        kgPerWeek: userProfile.kgPerWeek || 0.5
+      });
+    }
+    setIsEditingProfile(false);
+  };
+
+  const handleCompleteProfile = () => {
+    const profileData = {
+      ...formData,
+      leeftijd: parseFloat(formData.leeftijd),
+      lengte: parseFloat(formData.lengte),
+      gewicht: parseFloat(formData.gewicht)
+    };
+    saveUserProfile(profileData);
+    updateCurrentMacros(calculatedMacros);
+    setShowCreateForm(false);
+    toast.success("Profiel succesvol opgeslagen!");
+  };
+
+  // Profile View Component
+  const ProfileView = () => (
+    <div className="space-y-6">
+      <div className="text-center mb-6">
+        <div className="mb-4">
+          <PhysicalAvatar 
+            weight={parseFloat(userProfile?.gewicht) || 70}
+            height={parseFloat(userProfile?.lengte) || 175}
+            bodyType={userProfile?.lichaamType}
+            size="lg"
+          />
+        </div>
+        <h2 className="text-2xl font-bold mb-2">Mijn Profiel</h2>
+        <p className="text-muted-foreground">Persoonlijke gegevens en doelen</p>
+      </div>
+
+      {/* Personal Information */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <User className="h-5 w-5 text-primary" />
+              <span>Persoonlijke Gegevens</span>
+            </div>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={() => setIsEditingProfile(true)}
+            >
+              <Edit3 className="h-4 w-4 mr-1" />
+              Wijzigen
+            </Button>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label className="text-sm text-muted-foreground">Voornaam</Label>
+              <p className="font-medium">{userProfile?.naam || "Niet ingevuld"}</p>
+            </div>
+            <div>
+              <Label className="text-sm text-muted-foreground">Achternaam</Label>
+              <p className="font-medium">{userProfile?.achternaam || "Niet ingevuld"}</p>
+            </div>
+          </div>
+          
+          <div>
+            <Label className="text-sm text-muted-foreground">Email</Label>
+            <p className="font-medium">{userProfile?.email || "Niet ingevuld"}</p>
+          </div>
+          
+          <div>
+            <Label className="text-sm text-muted-foreground">Leeftijd</Label>
+            <p className="font-medium">{userProfile?.leeftijd || "Niet ingevuld"} jaar</p>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Physical Data */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center space-x-2">
+            <Calculator className="h-5 w-5 text-primary" />
+            <span>Lichaamsgegevens</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label className="text-sm text-muted-foreground">Lengte</Label>
+              <p className="font-medium">{userProfile?.lengte || "Niet ingevuld"} cm</p>
+            </div>
+            <div>
+              <Label className="text-sm text-muted-foreground">Gewicht</Label>
+              <p className="font-medium">{userProfile?.gewicht || "Niet ingevuld"} kg</p>
+            </div>
+          </div>
+          
+          <div>
+            <Label className="text-sm text-muted-foreground">Lichaamstype</Label>
+            <p className="font-medium">
+              {userProfile?.lichaamType === "ectomorph" && "Ectomorf (Slank, moeilijk aankomen)"}
+              {userProfile?.lichaamType === "mesomorph" && "Mesomorf (Atletisch, gemakkelijk spieren opbouwen)"}
+              {userProfile?.lichaamType === "endomorph" && "Endomorf (Robuust, gemakkelijk aankomen)"}
+              {!userProfile?.lichaamType && "Niet ingevuld"}
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Current Macros */}
+      <Card className="bg-gradient-to-br from-success/10 to-wellness/10 border-success/20">
+        <CardHeader>
+          <CardTitle className="flex items-center space-x-2">
+            <CheckCircle className="h-5 w-5 text-success" />
+            <span>Huidige Macro Doelen</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <Label className="text-sm text-muted-foreground">Calorieën</Label>
+              <div className="text-2xl font-bold text-primary">{currentMacros.calories}</div>
+              <p className="text-xs text-muted-foreground">kcal per dag</p>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-sm text-muted-foreground">Eiwitten</Label>
+              <div className="text-2xl font-bold text-fitness">{currentMacros.protein}</div>
+              <p className="text-xs text-muted-foreground">gram per dag</p>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-sm text-muted-foreground">Koolhydraten</Label>
+              <div className="text-2xl font-bold text-nutrition">{currentMacros.carbs}</div>
+              <p className="text-xs text-muted-foreground">gram per dag</p>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-sm text-muted-foreground">Vetten</Label>
+              <div className="text-2xl font-bold text-wellness">{currentMacros.fat}</div>
+              <p className="text-xs text-muted-foreground">gram per dag</p>
+            </div>
+          </div>
+          <div className="pt-2 border-t border-border/50">
+            <Label className="text-sm text-muted-foreground">Vezels</Label>
+            <div className="text-lg font-semibold">{currentMacros.fiber} gram per dag</div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+
+  // Profile Edit Component  
+  const ProfileEdit = () => (
+    <div className="space-y-6">
+      <div className="text-center mb-6">
+        <h2 className="text-2xl font-bold mb-2">Profiel Bewerken</h2>
+        <p className="text-muted-foreground">Pas je gegevens aan</p>
+      </div>
+
+      <Card>
+        <CardContent className="p-6 space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="edit-naam">Voornaam</Label>
+              <Input
+                id="edit-naam"
+                value={editFormData.naam}
+                onChange={(e) => updateEditFormData("naam", e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="edit-achternaam">Achternaam</Label>
+              <Input
+                id="edit-achternaam"
+                value={editFormData.achternaam}
+                onChange={(e) => updateEditFormData("achternaam", e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="flex space-x-3">
+            <Button onClick={handleSaveProfile} className="flex-1">
+              <Save className="h-4 w-4 mr-2" />
+              Opslaan
+            </Button>
+            <Button variant="outline" onClick={handleCancelEdit} className="flex-1">
+              <X className="h-4 w-4 mr-2" />
+              Annuleren
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
 
   const nextStep = () => {
     if (currentStep < totalSteps) {
@@ -426,65 +690,72 @@ const Profiel = () => {
 
   return (
     <div className="max-w-md mx-auto pb-20">
-      <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
-        <CardHeader className="text-center pb-4">
-          <div className="flex justify-center space-x-2 mb-4">
-            {Array.from({ length: totalSteps }, (_, i) => (
-              <div
-                key={i}
-                className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                  i + 1 <= currentStep
-                    ? "bg-gradient-to-r from-primary to-accent"
-                    : "bg-muted"
-                }`}
-              />
-            ))}
-          </div>
-          <CardTitle className="text-sm text-muted-foreground">
-            Stap {currentStep} van {totalSteps}
-          </CardTitle>
-        </CardHeader>
+      {/* Show profile view or edit form */}
+      {userProfile && !showCreateForm ? (
+        isEditingProfile ? <ProfileEdit /> : <ProfileView />
+      ) : (
+        <Card className="bg-white/10 backdrop-blur-md border border-white/20 shadow-xl">
+          <CardContent className="p-6">
+            {/* Progress indicator */}
+            <div className="flex items-center justify-between mb-8">
+              {[...Array(totalSteps)].map((_, index) => (
+                <div key={index} className="flex items-center">
+                  <div
+                    className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
+                      index + 1 <= currentStep
+                        ? "bg-gradient-to-r from-primary to-accent text-white"
+                        : "bg-white/20 text-gray-300"
+                    }`}
+                  >
+                    {index + 1}
+                  </div>
+                  {index < totalSteps - 1 && (
+                    <div
+                      className={`w-12 h-0.5 mx-2 ${
+                        index + 1 < currentStep ? "bg-gradient-to-r from-primary to-accent" : "bg-white/20"
+                      }`}
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
 
-        <CardContent className="px-6 pb-6">
-          {renderStep()}
+            {/* Form content */}
+            {renderStep()}
 
-          <div className="flex justify-between mt-8 space-x-4">
-            {currentStep > 1 && (
-              <Button variant="outline" onClick={prevStep} className="flex-1">
-                Vorige
-              </Button>
-            )}
-            
-            {currentStep < totalSteps ? (
-              <Button 
-                variant="gradient" 
-                onClick={nextStep} 
-                className={currentStep === 1 ? "flex-1" : "flex-1"}
-              >
-                Volgende
-              </Button>
-            ) : (
-              <Button 
-                variant="gradient" 
-                className="flex-1"
-                onClick={() => {
-                  // Save profile data and macros
-                  const profileData = {
-                    ...formData,
-                    macros: calculatedMacros
-                  };
-                  saveUserProfile(profileData);
-                  updateCurrentMacros(calculatedMacros);
-                  toast.success("Profiel succesvol opgeslagen!");
-                  console.log("Profile completed:", profileData);
-                }}
-              >
-                Profiel Voltooien
-              </Button>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+            {/* Navigation buttons */}
+            <div className="flex justify-between mt-8 pt-6 border-t border-white/20">
+              {currentStep > 1 && (
+                <Button
+                  variant="outline"
+                  onClick={prevStep}
+                  className="border-white/20 text-gray-300 hover:bg-white/10"
+                >
+                  Vorige
+                </Button>
+              )}
+              
+              <div className="flex-1" />
+              
+              {currentStep < totalSteps ? (
+                <Button
+                  onClick={nextStep}
+                  className="bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90"
+                >
+                  Volgende
+                </Button>
+              ) : (
+                <Button
+                  onClick={handleCompleteProfile}
+                  className="bg-gradient-to-r from-success to-success/80 hover:from-success/90 hover:to-success/70"
+                >
+                  Profiel Voltooien
+                </Button>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 };
