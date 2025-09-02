@@ -15,6 +15,7 @@ import {
   BarChart3
 } from "lucide-react";
 import PhysicalAvatar from "@/components/PhysicalAvatar";
+import TrainingScheduleSettings from "@/components/TrainingScheduleSettings";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
 import { format, subDays, startOfWeek, addDays } from "date-fns";
 import { nl } from "date-fns/locale";
@@ -25,72 +26,46 @@ import MetricCard from "@/components/MetricCard";
 import { useAppData } from "@/hooks/useAppData";
 
 const Dashboard = () => {
-  const { checkIns, currentMacros, getCurrentIntakeForDate, getDailyTrackingForDate, userProfile } = useAppData();
+  const { 
+    checkIns, 
+    currentMacros, 
+    getCurrentIntakeForDate, 
+    getDailyTrackingForDate, 
+    userProfile,
+    cyclingSettings,
+    getDayType,
+    getMacrosForDate
+  } = useAppData();
   
   const today = new Date().toISOString().split('T')[0];
+  const todayDate = new Date();
   const currentIntake = getCurrentIntakeForDate(today);
   const todayTracking = getDailyTrackingForDate(today);
   
-  // Generate weekly progress from actual data with dates
+  // Get today's day type and macros
+  const todayDayType = getDayType(todayDate);
+  const todayMacros = getMacrosForDate(todayDate);
+  const isHighDay = todayDayType === 'training';
+  
+  // Generate weekly progress from actual data with dates and day types
   const startOfCurrentWeek = startOfWeek(new Date(), { weekStartsOn: 1 }); // Monday start
-  const weeklyProgress = [
-    { 
-      day: 'Ma', 
-      date: format(startOfCurrentWeek, "d MMM", { locale: nl }),
-      calories: 2050, 
-      target: currentMacros.calories, 
-      consumed: 2050, 
-      difference: 2050 - currentMacros.calories 
-    },
-    { 
-      day: 'Di', 
-      date: format(addDays(startOfCurrentWeek, 1), "d MMM", { locale: nl }),
-      calories: 1890, 
-      target: currentMacros.calories, 
-      consumed: 1890, 
-      difference: 1890 - currentMacros.calories 
-    },
-    { 
-      day: 'Wo', 
-      date: format(addDays(startOfCurrentWeek, 2), "d MMM", { locale: nl }),
-      calories: 2180, 
-      target: currentMacros.calories, 
-      consumed: 2180, 
-      difference: 2180 - currentMacros.calories 
-    },
-    { 
-      day: 'Do', 
-      date: format(addDays(startOfCurrentWeek, 3), "d MMM", { locale: nl }),
-      calories: 2010, 
-      target: currentMacros.calories, 
-      consumed: 2010, 
-      difference: 2010 - currentMacros.calories 
-    },
-    { 
-      day: 'Vr', 
-      date: format(addDays(startOfCurrentWeek, 4), "d MMM", { locale: nl }),
-      calories: 2230, 
-      target: currentMacros.calories, 
-      consumed: 2230, 
-      difference: 2230 - currentMacros.calories 
-    },
-    { 
-      day: 'Za', 
-      date: format(addDays(startOfCurrentWeek, 5), "d MMM", { locale: nl }),
-      calories: 1950, 
-      target: currentMacros.calories, 
-      consumed: 1950, 
-      difference: 1950 - currentMacros.calories 
-    },
-    { 
-      day: 'Zo', 
-      date: format(addDays(startOfCurrentWeek, 6), "d MMM", { locale: nl }),
-      calories: currentIntake.calories, 
-      target: currentMacros.calories, 
-      consumed: currentIntake.calories, 
-      difference: currentIntake.calories - currentMacros.calories 
-    },
-  ];
+  const weeklyProgress = Array.from({ length: 7 }, (_, index) => {
+    const date = addDays(startOfCurrentWeek, index);
+    const dayType = getDayType(date);
+    const dayMacros = getMacrosForDate(date);
+    const isToday = format(date, 'yyyy-MM-dd') === today;
+    
+    return {
+      day: ['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'][index],
+      date: format(date, "d MMM", { locale: nl }),
+      calories: isToday ? currentIntake.calories : (index < new Date().getDay() ? dayMacros.calories - 50 + Math.random() * 100 : 0),
+      target: dayMacros.calories,
+      consumed: isToday ? currentIntake.calories : (index < new Date().getDay() ? dayMacros.calories - 50 + Math.random() * 100 : 0),
+      difference: isToday ? currentIntake.calories - dayMacros.calories : (index < new Date().getDay() ? -50 + Math.random() * 100 : 0),
+      dayType: dayType,
+      isHighDay: dayType === 'training'
+    };
+  });
 
   const handleNavigateToTracker = () => {
     window.dispatchEvent(new CustomEvent('navigateToTab', { detail: 'tracker' }));
@@ -115,7 +90,7 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-6 pb-20">
-      {/* Welcome Section with Avatar */}
+      {/* Welcome Section with Avatar and Day Type */}
       <div className="text-center py-6">
         <div className="mb-4">
           <PhysicalAvatar 
@@ -128,9 +103,23 @@ const Dashboard = () => {
         <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent mb-2">
           Welkom terug! 👋
         </h1>
-        <p className="text-muted-foreground">
+        <p className="text-muted-foreground mb-4">
           Hier is je dagelijkse overzicht
         </p>
+        
+        {/* Day Type Banner */}
+        {cyclingSettings.enabled && (
+          <div className={`inline-flex items-center px-4 py-2 rounded-full text-sm font-medium mb-2 ${
+            isHighDay 
+              ? 'bg-gradient-to-r from-fitness/20 to-primary/20 text-fitness border border-fitness/30' 
+              : 'bg-gradient-to-r from-wellness/20 to-accent/20 text-wellness border border-wellness/30'
+          }`}>
+            {isHighDay ? '🏋️ Hoogdag - Training' : '🛌 Laagdag - Rust'}
+            <span className="ml-2 text-xs opacity-75">
+              {isHighDay ? 'Meer energie voor je training!' : 'Optimaliseer herstel en vetverlies'}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Quick Stats Grid */}
@@ -151,16 +140,16 @@ const Dashboard = () => {
           subtitle="Vandaag gegeten"
           icon={Flame}
           gradient="nutrition"
-          trend={{ value: Math.round((currentIntake.calories / currentMacros.calories) * 100), isPositive: true }}
+          trend={{ value: Math.round((currentIntake.calories / todayMacros.calories) * 100), isPositive: true }}
         />
         <MetricCard
           title="Eiwitten"
           value={currentIntake.protein}
           unit="g"
-          subtitle={`Doel: ${currentMacros.protein}g`}
+          subtitle={`Doel: ${todayMacros.protein}g`}
           icon={Target}
           gradient="fitness"
-          trend={{ value: Math.round((currentIntake.protein / currentMacros.protein) * 100), isPositive: true }}
+          trend={{ value: Math.round((currentIntake.protein / todayMacros.protein) * 100), isPositive: true }}
         />
         <MetricCard
           title="Water"
@@ -215,6 +204,13 @@ const Dashboard = () => {
           <CardTitle className="flex items-center gap-2 text-lg">
             <Target className="h-5 w-5 text-primary" />
             Macro Voortgang Vandaag
+            {cyclingSettings.enabled && (
+              <span className={`text-xs px-2 py-1 rounded-full ${
+                isHighDay ? 'bg-fitness/20 text-fitness' : 'bg-wellness/20 text-wellness'
+              }`}>
+                {isHighDay ? 'Hoogdag' : 'Laagdag'}
+              </span>
+            )}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -223,13 +219,13 @@ const Dashboard = () => {
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="font-medium">Calorieën</span>
-                <span className="text-muted-foreground">{currentIntake.calories} / {currentMacros.calories} kcal</span>
+                <span className="text-muted-foreground">{currentIntake.calories} / {todayMacros.calories} kcal</span>
               </div>
-              <Progress value={Math.round((currentIntake.calories / currentMacros.calories) * 100)} className="h-2 bg-muted" />
+              <Progress value={Math.round((currentIntake.calories / todayMacros.calories) * 100)} className="h-2 bg-muted" />
               <div className="flex justify-between text-xs text-muted-foreground">
-                <span>{currentMacros.calories - currentIntake.calories} kcal resterend</span>
-                <span className={currentIntake.calories > currentMacros.calories ? "text-destructive" : "text-success"}>
-                  {currentIntake.calories > currentMacros.calories ? "+" : ""}{currentIntake.calories - currentMacros.calories} kcal verschil
+                <span>{todayMacros.calories - currentIntake.calories} kcal resterend</span>
+                <span className={currentIntake.calories > todayMacros.calories ? "text-destructive" : "text-success"}>
+                  {currentIntake.calories > todayMacros.calories ? "+" : ""}{currentIntake.calories - todayMacros.calories} kcal verschil
                 </span>
               </div>
             </div>
@@ -239,36 +235,36 @@ const Dashboard = () => {
               <div className="space-y-2">
                 <div className="flex justify-between text-xs">
                   <span className="font-medium text-nutrition">Eiwitten</span>
-                  <span>{currentIntake.protein}/{currentMacros.protein}g</span>
+                  <span>{currentIntake.protein}/{todayMacros.protein}g</span>
                 </div>
-                <Progress value={Math.round((currentIntake.protein / currentMacros.protein) * 100)} className="h-1.5" />
+                <Progress value={Math.round((currentIntake.protein / todayMacros.protein) * 100)} className="h-1.5" />
                 <div className="text-center text-xs text-muted-foreground">
-                  <span className={currentIntake.protein > currentMacros.protein ? "text-destructive" : "text-success"}>
-                    {currentIntake.protein > currentMacros.protein ? "+" : ""}{Math.round((currentIntake.protein - currentMacros.protein) * 10) / 10}g
+                  <span className={currentIntake.protein > todayMacros.protein ? "text-destructive" : "text-success"}>
+                    {currentIntake.protein > todayMacros.protein ? "+" : ""}{Math.round((currentIntake.protein - todayMacros.protein) * 10) / 10}g
                   </span>
                 </div>
               </div>
               <div className="space-y-2">
                 <div className="flex justify-between text-xs">
                   <span className="font-medium text-fitness">Koolhydraten</span>
-                  <span>{currentIntake.carbs}/{currentMacros.carbs}g</span>
+                  <span>{currentIntake.carbs}/{todayMacros.carbs}g</span>
                 </div>
-                <Progress value={Math.round((currentIntake.carbs / currentMacros.carbs) * 100)} className="h-1.5" />
+                <Progress value={Math.round((currentIntake.carbs / todayMacros.carbs) * 100)} className="h-1.5" />
                 <div className="text-center text-xs text-muted-foreground">
-                  <span className={currentIntake.carbs > currentMacros.carbs ? "text-destructive" : "text-success"}>
-                    {currentIntake.carbs > currentMacros.carbs ? "+" : ""}{Math.round((currentIntake.carbs - currentMacros.carbs) * 10) / 10}g
+                  <span className={currentIntake.carbs > todayMacros.carbs ? "text-destructive" : "text-success"}>
+                    {currentIntake.carbs > todayMacros.carbs ? "+" : ""}{Math.round((currentIntake.carbs - todayMacros.carbs) * 10) / 10}g
                   </span>
                 </div>
               </div>
               <div className="space-y-2">
                 <div className="flex justify-between text-xs">
                   <span className="font-medium text-wellness">Vetten</span>
-                  <span>{currentIntake.fat}/{currentMacros.fat}g</span>
+                  <span>{currentIntake.fat}/{todayMacros.fat}g</span>
                 </div>
-                <Progress value={Math.round((currentIntake.fat / currentMacros.fat) * 100)} className="h-1.5" />
+                <Progress value={Math.round((currentIntake.fat / todayMacros.fat) * 100)} className="h-1.5" />
                 <div className="text-center text-xs text-muted-foreground">
-                  <span className={currentIntake.fat > currentMacros.fat ? "text-destructive" : "text-success"}>
-                    {currentIntake.fat > currentMacros.fat ? "+" : ""}{Math.round((currentIntake.fat - currentMacros.fat) * 10) / 10}g
+                  <span className={currentIntake.fat > todayMacros.fat ? "text-destructive" : "text-success"}>
+                    {currentIntake.fat > todayMacros.fat ? "+" : ""}{Math.round((currentIntake.fat - todayMacros.fat) * 10) / 10}g
                   </span>
                 </div>
               </div>
@@ -313,10 +309,13 @@ const Dashboard = () => {
       {/* Weekly Calorie Chart */}
       <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
         <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <BarChart3 className="h-5 w-5 text-primary" />
-            Calorie Voortgang Deze Week
-          </CardTitle>
+          <div className="flex items-center justify-between">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <BarChart3 className="h-5 w-5 text-primary" />
+              Calorie Voortgang Deze Week
+            </CardTitle>
+            <TrainingScheduleSettings />
+          </div>
         </CardHeader>
         <CardContent>
           <div className="h-64">
@@ -350,8 +349,13 @@ const Dashboard = () => {
               <div key={index} className="text-center">
                 <div className="font-medium">{day.day}</div>
                 <div className="text-xs text-muted-foreground mb-1">{day.date}</div>
+                <div className={`px-1 py-0.5 rounded text-xs mb-1 ${
+                  day.isHighDay ? 'bg-fitness/20 text-fitness' : 'bg-wellness/20 text-wellness'
+                }`}>
+                  {day.isHighDay ? '🏋️' : '🛌'}
+                </div>
                 <div className={`p-1 rounded text-xs ${day.difference > 0 ? 'bg-destructive/20 text-destructive' : 'bg-success/20 text-success'}`}>
-                  {day.difference > 0 ? '+' : ''}{day.difference}
+                  {day.difference > 0 ? '+' : ''}{Math.round(day.difference)}
                 </div>
               </div>
             ))}

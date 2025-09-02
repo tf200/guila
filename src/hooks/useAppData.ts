@@ -47,6 +47,16 @@ export interface CheckInData {
   };
 }
 
+export interface TrainingSchedule {
+  [key: string]: 'training' | 'rust'; // key is day of week (0-6, Sunday = 0)
+}
+
+export interface CyclingSettings {
+  enabled: boolean;
+  highLowRatio: number; // e.g., 1.3 means high days get 30% more calories
+  proteinConstant: boolean; // keep protein same on both days
+}
+
 export interface DailyTracking {
   date: string;
   water: number; // in liters
@@ -70,6 +80,20 @@ export const useAppData = () => {
     fat: 75,
     fiber: 25
   });
+  const [trainingSchedule, setTrainingSchedule] = useState<TrainingSchedule>({
+    '1': 'training', // Monday
+    '2': 'rust',    // Tuesday  
+    '3': 'training', // Wednesday
+    '4': 'rust',    // Thursday
+    '5': 'training', // Friday
+    '6': 'rust',    // Saturday
+    '0': 'rust'     // Sunday
+  });
+  const [cyclingSettings, setCyclingSettings] = useState<CyclingSettings>({
+    enabled: true,
+    highLowRatio: 1.3,
+    proteinConstant: true
+  });
 
   // Load data from localStorage on mount
   useEffect(() => {
@@ -78,12 +102,16 @@ export const useAppData = () => {
     const storedTracking = JSON.parse(localStorage.getItem('dailyTracking') || '[]');
     const storedProfile = JSON.parse(localStorage.getItem('userProfile') || 'null');
     const storedMacros = JSON.parse(localStorage.getItem('currentMacros') || JSON.stringify(currentMacros));
+    const storedSchedule = JSON.parse(localStorage.getItem('trainingSchedule') || JSON.stringify(trainingSchedule));
+    const storedCycling = JSON.parse(localStorage.getItem('cyclingSettings') || JSON.stringify(cyclingSettings));
     
     setCheckIns(storedCheckIns);
     setMealEntries(storedMeals);
     setDailyTracking(storedTracking);
     setUserProfile(storedProfile);
     setCurrentMacros(storedMacros);
+    setTrainingSchedule(storedSchedule);
+    setCyclingSettings(storedCycling);
   }, []);
 
   const addCheckIn = (checkIn: CheckInData) => {
@@ -155,12 +183,81 @@ export const useAppData = () => {
     localStorage.setItem('currentMacros', JSON.stringify(macros));
   };
 
+  const updateTrainingSchedule = (schedule: TrainingSchedule) => {
+    setTrainingSchedule(schedule);
+    localStorage.setItem('trainingSchedule', JSON.stringify(schedule));
+  };
+
+  const updateCyclingSettings = (settings: CyclingSettings) => {
+    setCyclingSettings(settings);
+    localStorage.setItem('cyclingSettings', JSON.stringify(settings));
+  };
+
+  const getDayType = (date: Date): 'training' | 'rust' => {
+    const dayOfWeek = date.getDay().toString();
+    return trainingSchedule[dayOfWeek] || 'rust';
+  };
+
+  const getMacrosForDate = (date: Date) => {
+    if (!cyclingSettings.enabled) {
+      return currentMacros;
+    }
+
+    const dayType = getDayType(date);
+    const isHighDay = dayType === 'training';
+    
+    // Calculate weekly total calories
+    const weeklyCalories = currentMacros.calories * 7;
+    
+    // Count training days in current schedule
+    const trainingDays = Object.values(trainingSchedule).filter(day => day === 'training').length;
+    const restDays = 7 - trainingDays;
+    
+    // Distribute calories based on ratio
+    const totalRatioUnits = (trainingDays * cyclingSettings.highLowRatio) + restDays;
+    const lowDayCalories = weeklyCalories / totalRatioUnits;
+    const highDayCalories = lowDayCalories * cyclingSettings.highLowRatio;
+    
+    const targetCalories = isHighDay ? highDayCalories : lowDayCalories;
+    
+    // Calculate macros
+    let protein = currentMacros.protein;
+    if (!cyclingSettings.proteinConstant) {
+      protein = (protein * targetCalories) / currentMacros.calories;
+    }
+    
+    // Adjust carbs and fats
+    const calorieRatio = targetCalories / currentMacros.calories;
+    let carbs = currentMacros.carbs;
+    let fat = currentMacros.fat;
+    
+    if (isHighDay) {
+      // High day: more carbs, slightly less fat
+      carbs = currentMacros.carbs * (calorieRatio * 1.2);
+      fat = currentMacros.fat * (calorieRatio * 0.9);
+    } else {
+      // Low day: less carbs, maintain fats for satiety
+      carbs = currentMacros.carbs * (calorieRatio * 0.7);
+      fat = currentMacros.fat * calorieRatio;
+    }
+    
+    return {
+      calories: Math.round(targetCalories),
+      protein: Math.round(protein),
+      carbs: Math.round(carbs),
+      fat: Math.round(fat),
+      fiber: currentMacros.fiber
+    };
+  };
+
   return {
     checkIns,
     mealEntries,
     dailyTracking,
     userProfile,
     currentMacros,
+    trainingSchedule,
+    cyclingSettings,
     addCheckIn,
     addMealEntry,
     updateDailyTracking,
@@ -168,6 +265,10 @@ export const useAppData = () => {
     getDailyTrackingForDate,
     getCurrentIntakeForDate,
     saveUserProfile,
-    updateCurrentMacros
+    updateCurrentMacros,
+    updateTrainingSchedule,
+    updateCyclingSettings,
+    getDayType,
+    getMacrosForDate
   };
 };
