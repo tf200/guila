@@ -253,6 +253,15 @@ const VoedingsDatabase = () => {
                             className="w-24 h-24 object-cover rounded-lg"
                           />
                           <p className="text-sm text-muted-foreground">Afbeelding gegenereerd!</p>
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            onClick={() => generateProductImage(newFood.naam)}
+                            disabled={isGeneratingImage}
+                          >
+                            <ImageIcon className="h-3 w-3 mr-1" />
+                            Hergenereren
+                          </Button>
                         </div>
                       ) : (
                         <div className="flex flex-col items-center gap-2 text-muted-foreground">
