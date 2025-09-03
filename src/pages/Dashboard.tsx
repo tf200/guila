@@ -230,15 +230,15 @@ const Dashboard = () => {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
           title="Slaap"
-          value={checkIns.length > 0 ? checkIns[checkIns.length - 1].reflection.sleepQuality : todayTracking?.sleep || 8}
-          unit={checkIns.length > 0 ? "/10" : "uur"}
-          subtitle={checkIns.length > 0 ? "Kwaliteit rating" : "Afgelopen nacht"}
+          value={checkIns.length > 0 && checkIns[checkIns.length - 1].reflection ? checkIns[checkIns.length - 1].reflection.sleepQuality : todayTracking?.sleep || 8}
+          unit={checkIns.length > 0 && checkIns[checkIns.length - 1].reflection ? "/10" : "uur"}
+          subtitle={checkIns.length > 0 && checkIns[checkIns.length - 1].reflection ? "Kwaliteit rating" : "Afgelopen nacht"}
           icon={Timer}
           gradient="wellness"
         />
         <MetricCard
           title="Stress"
-          value={checkIns.length > 0 ? checkIns[checkIns.length - 1].reflection.stressLevel : 4}
+          value={checkIns.length > 0 && checkIns[checkIns.length - 1].reflection ? checkIns[checkIns.length - 1].reflection.stressLevel : 4}
           unit="/10"
           subtitle="Laatste week"
           icon={TrendingUp}
@@ -246,7 +246,7 @@ const Dashboard = () => {
         />
         <MetricCard
           title="Energie"
-          value={checkIns.length > 0 ? checkIns[checkIns.length - 1].reflection.energyLevel : 7}
+          value={checkIns.length > 0 && checkIns[checkIns.length - 1].reflection ? checkIns[checkIns.length - 1].reflection.energyLevel : 7}
           unit="/10"
           subtitle="Laatste week"
           icon={Zap}
