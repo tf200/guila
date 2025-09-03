@@ -95,14 +95,28 @@ const Dashboard = () => {
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-7xl mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="mb-10">
-          <h1 className="text-3xl font-semibold text-foreground mb-2">
-            Dashboard
-          </h1>
-          <p className="text-muted-foreground">
-            Hier is je dagelijkse overzicht en voortgang.
-          </p>
+        {/* Header with personality */}
+        <div className="mb-10 text-center">
+          <div className="inline-flex items-center gap-3 mb-4">
+            <div className="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-2xl flex items-center justify-center shadow-large animate-float">
+              <span className="text-white font-bold text-xl">D</span>
+            </div>
+            <div className="text-left">
+              <h1 className="text-3xl font-bold gradient-text">
+                Dashboard
+              </h1>
+              <p className="text-muted-foreground text-sm">
+                Jouw persoonlijke fitnessoverzicht
+              </p>
+            </div>
+          </div>
+          
+          {/* Motivational message */}
+          <div className="max-w-2xl mx-auto p-4 bg-gradient-to-r from-primary-light to-accent-light rounded-2xl border border-primary/20">
+            <p className="text-foreground font-medium">
+              💪 Je bent op de goede weg! Blijf volhouden en bereik je doelen.
+            </p>
+          </div>
         </div>
 
         {/* Quick Stats Grid */}
@@ -242,18 +256,24 @@ const Dashboard = () => {
         </div>
 
         {/* Today's Macros */}
-        <Card className="border border-border bg-white shadow-card">
+        <Card className="card-elevated group mb-8">
           <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-lg font-semibold">
-              <Target className="h-5 w-5 text-primary" />
-              Macro Voortgang Vandaag
-              {cyclingSettings.enabled && (
-                <span className={`text-xs px-2 py-1 rounded-full border ${
-                  isHighDay ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-green-50 text-green-700 border-green-200'
-                }`}>
-                  {isHighDay ? 'Hoogdag' : 'Laagdag'}
-                </span>
-              )}
+            <CardTitle className="flex items-center gap-3 text-lg font-semibold">
+              <div className="p-2 bg-primary/10 rounded-xl transition-all duration-200 group-hover:scale-110">
+                <Target className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <span>Macro Voortgang Vandaag</span>
+                {cyclingSettings.enabled && (
+                  <div className={`text-xs px-3 py-1 rounded-full border ml-2 inline-block ${
+                    isHighDay 
+                      ? 'bg-blue-50 text-blue-700 border-blue-200' 
+                      : 'bg-green-50 text-green-700 border-green-200'
+                  }`}>
+                    {isHighDay ? '🏋️ Hoogdag' : '🛌 Laagdag'}
+                  </div>
+                )}
+              </div>
             </CardTitle>
           </CardHeader>
         <CardContent className="space-y-4">
@@ -316,45 +336,47 @@ const Dashboard = () => {
         </CardContent>
       </Card>
 
-        {/* Quick Actions */}
-        <div className="grid grid-cols-2 gap-4">
+        {/* Quick Actions with character */}
+        <div className="grid grid-cols-2 gap-4 mb-8">
           <Card 
-            className="p-4 cursor-pointer hover:shadow-medium transition-all duration-200 border border-border bg-white"
+            className="card-elevated group cursor-pointer bg-gradient-to-br from-nutrition/5 to-orange-100/50 border-nutrition/20 hover:border-nutrition/40"
             onClick={handleNavigateToTracker}
           >
-            <div className="flex items-center space-x-3">
-              <div className="p-2 rounded-lg bg-blue-50">
-                <Plus className="h-5 w-5 text-primary" />
+            <div className="p-6 flex items-center space-x-4">
+              <div className="p-3 rounded-2xl bg-nutrition/10 group-hover:bg-nutrition/20 transition-all duration-200 group-hover:scale-110">
+                <Plus className="h-6 w-6 text-nutrition" />
               </div>
               <div>
-                <h3 className="font-medium text-foreground">Voedsel Toevoegen</h3>
-                <p className="text-xs text-muted-foreground">Log je maaltijd</p>
+                <h3 className="font-semibold text-foreground mb-1">Voedsel Toevoegen</h3>
+                <p className="text-sm text-muted-foreground">Log je maaltijd en track je voortgang</p>
               </div>
             </div>
           </Card>
 
           <Card 
-            className="p-4 cursor-pointer hover:shadow-medium transition-all duration-200 border border-border bg-white"
+            className="card-elevated group cursor-pointer bg-gradient-to-br from-fitness/5 to-blue-100/50 border-fitness/20 hover:border-fitness/40"
             onClick={handleNavigateToCheckIn}
           >
-            <div className="flex items-center space-x-3">
-              <div className="p-2 rounded-lg bg-blue-50">
-                <Calendar className="h-5 w-5 text-primary" />
+            <div className="p-6 flex items-center space-x-4">
+              <div className="p-3 rounded-2xl bg-fitness/10 group-hover:bg-fitness/20 transition-all duration-200 group-hover:scale-110">
+                <Calendar className="h-6 w-6 text-fitness" />
               </div>
               <div>
-                <h3 className="font-medium text-foreground">Wekelijkse Check-in</h3>
-                <p className="text-xs text-muted-foreground">Update je voortgang</p>
+                <h3 className="font-semibold text-foreground mb-1">Wekelijkse Check-in</h3>
+                <p className="text-sm text-muted-foreground">Update metingen en reflecteer</p>
               </div>
             </div>
           </Card>
         </div>
 
         {/* Weekly Calorie Chart */}
-        <Card className="border border-border bg-white shadow-card">
+        <Card className="card-elevated group mb-8">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-lg font-semibold">
-                <BarChart3 className="h-5 w-5 text-primary" />
+              <CardTitle className="flex items-center gap-3 text-lg font-semibold">
+                <div className="p-2 bg-primary/10 rounded-xl transition-all duration-200 group-hover:scale-110">
+                  <BarChart3 className="h-5 w-5 text-primary" />
+                </div>
                 Calorie Voortgang Deze Week
               </CardTitle>
               <TrainingScheduleSettings />

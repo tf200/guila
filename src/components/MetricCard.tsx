@@ -27,38 +27,81 @@ const MetricCard: React.FC<MetricCardProps> = ({
   className,
   trend
 }) => {
+  const gradientClasses = {
+    nutrition: 'from-nutrition/10 to-orange-300/10',
+    fitness: 'from-fitness/10 to-primary-glow/10',
+    wellness: 'from-wellness/10 to-success/10',
+    primary: 'from-primary/10 to-accent/10'
+  };
+
   const iconClasses = {
-    nutrition: 'text-nutrition',
-    fitness: 'text-fitness',
-    wellness: 'text-wellness',
-    primary: 'text-primary'
+    nutrition: 'text-nutrition bg-nutrition/10',
+    fitness: 'text-fitness bg-fitness/10',
+    wellness: 'text-wellness bg-wellness/10',
+    primary: 'text-primary bg-primary/10'
+  };
+
+  const borderClasses = {
+    nutrition: 'border-nutrition/20',
+    fitness: 'border-fitness/20',
+    wellness: 'border-wellness/20',
+    primary: 'border-primary/20'
   };
 
   return (
-    <Card className={cn("border border-border bg-white shadow-card hover:shadow-medium transition-all duration-200", className)}>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+    <Card className={cn(
+      "relative overflow-hidden card-elevated group",
+      borderClasses[gradient],
+      className
+    )}>
+      {/* Subtle gradient background */}
+      <div className={cn(
+        "absolute inset-0 bg-gradient-to-br opacity-40 transition-opacity duration-300 group-hover:opacity-60",
+        gradientClasses[gradient]
+      )} />
+      
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative z-10">
         <CardTitle className="text-sm font-medium text-muted-foreground">
           {title}
         </CardTitle>
-        <Icon className={cn("h-4 w-4", iconClasses[gradient])} />
-      </CardHeader>
-      <CardContent>
-        <div className="text-2xl font-semibold text-foreground">
-          {value}
-          {unit && <span className="text-base text-muted-foreground ml-1">{unit}</span>}
+        <div className={cn(
+          "p-2 rounded-xl transition-all duration-200 group-hover:scale-110",
+          iconClasses[gradient]
+        )}>
+          <Icon className="h-4 w-4" />
         </div>
-        {subtitle && (
-          <p className="text-xs text-muted-foreground mt-1">
-            {subtitle}
-          </p>
-        )}
-        {trend && (
-          <div className={cn("text-xs mt-2 inline-flex items-center", 
-            trend.isPositive ? "text-success" : "text-destructive"
-          )}>
-            {trend.isPositive ? "↗" : "↘"} {Math.abs(trend.value)}%
-          </div>
-        )}
+      </CardHeader>
+      
+      <CardContent className="relative z-10">
+        <div className="flex items-end space-x-1 mb-2">
+          <span className="text-2xl font-bold text-foreground transition-colors duration-200">
+            {value}
+          </span>
+          {unit && (
+            <span className="text-base text-muted-foreground pb-0.5">
+              {unit}
+            </span>
+          )}
+        </div>
+        
+        <div className="flex items-center justify-between">
+          {subtitle && (
+            <p className="text-xs text-muted-foreground">
+              {subtitle}
+            </p>
+          )}
+          
+          {trend && (
+            <div className={cn(
+              "text-xs font-medium px-2 py-1 rounded-full transition-all duration-200",
+              trend.isPositive 
+                ? "text-success bg-success-light" 
+                : "text-destructive bg-red-50"
+            )}>
+              {trend.isPositive ? "↗" : "↘"} {Math.abs(trend.value)}%
+            </div>
+          )}
+        </div>
       </CardContent>
     </Card>
   );
