@@ -1,6 +1,5 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { 
   Home, 
   User, 
@@ -9,7 +8,6 @@ import {
   Database, 
   ShoppingBag, 
   MessageCircle,
-  Smartphone,
   Monitor
 } from "lucide-react";
 import { useViewMode } from "@/contexts/ViewModeContext";
@@ -36,55 +34,50 @@ const MobileLayout: React.FC<MobileLayoutProps> = ({ activeTab, onTabChange, chi
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Mobile Header */}
-      <header className="bg-card border-b border-border px-4 py-3 flex items-center justify-between">
+      <header className="bg-white border-b border-border px-4 py-3 flex items-center justify-between shadow-sm">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-gradient-to-br from-primary to-primary/80 rounded-lg flex items-center justify-center">
-            <span className="text-primary-foreground text-sm font-bold">T</span>
+          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+            <span className="text-white text-sm font-bold">T</span>
           </div>
           <div>
-            <h1 className="font-semibold text-sm">Tailer-Made</h1>
+            <h1 className="font-semibold text-sm text-foreground">Tailer-Made</h1>
             <p className="text-xs text-muted-foreground">Flexdiet App</p>
           </div>
         </div>
         
         <Button
-          variant="ghost"
+          variant="outline"
           size="sm"
           onClick={toggleViewMode}
-          className="flex items-center gap-2"
+          className="gap-2 border-border hover:bg-muted"
         >
-          <Monitor className="w-4 h-4" />
-          Web
+          <Monitor size={16} />
+          Desktop
         </Button>
       </header>
 
-      {/* Content Area */}
-      <main className="flex-1 overflow-auto">
+      {/* Main Content */}
+      <main className="flex-1 pb-20 overflow-y-auto">
         {children}
       </main>
 
       {/* Bottom Navigation */}
-      <nav className="bg-card border-t border-border px-2 py-2">
-        <div className="flex justify-around">
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            
-            return (
-              <Button
-                key={tab.id}
-                variant="ghost"
-                size="sm"
-                onClick={() => onTabChange(tab.id)}
-                className={`flex flex-col items-center gap-1 h-auto py-2 px-3 ${
-                  isActive ? 'text-primary bg-primary/10' : 'text-muted-foreground'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                <span className="text-xs">{tab.label}</span>
-              </Button>
-            );
-          })}
+      <nav className="bg-white border-t border-border px-4 py-2">
+        <div className="flex justify-between">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => onTabChange(tab.id)}
+              className={`flex flex-col items-center justify-center px-2 py-2 rounded-lg transition-all duration-200 ${
+                activeTab === tab.id
+                  ? 'text-primary bg-blue-50'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+              }`}
+            >
+              <tab.icon size={20} />
+              <span className="text-xs mt-1 font-medium">{tab.label}</span>
+            </button>
+          ))}
         </div>
       </nav>
     </div>

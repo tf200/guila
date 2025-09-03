@@ -93,190 +93,169 @@ const Dashboard = () => {
       ];
 
   return (
-    <div className="space-y-6 pb-20">
-      {/* Welcome Section with Avatar and Day Type */}
-      <div className="text-center py-6">
-        <div className="mb-4">
-          <PhysicalAvatar 
-            weight={userProfile?.gewicht ? parseFloat(userProfile.gewicht) : (checkIns.length > 0 ? checkIns[checkIns.length - 1].weight : 70)}
-            height={userProfile?.lengte ? parseFloat(userProfile.lengte) : 175}
-            bodyType={userProfile?.lichaamType || "mesomorph"}
-            size="md"
+    <div className="min-h-screen bg-background">
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        {/* Header */}
+        <div className="mb-10">
+          <h1 className="text-3xl font-semibold text-foreground mb-2">
+            Dashboard
+          </h1>
+          <p className="text-muted-foreground">
+            Hier is je dagelijkse overzicht en voortgang.
+          </p>
+        </div>
+
+        {/* Quick Stats Grid */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <MetricCard
+            title="Gewicht"
+            value={checkIns.length > 0 ? checkIns[checkIns.length - 1].weight : 74.8}
+            unit="kg"
+            subtitle="Laatste check-in"
+            icon={Scale}
+            gradient="wellness"
+            trend={{ value: -0.4, isPositive: true }}
+          />
+          <MetricCard
+            title="Vetpercentage"
+            value={checkIns.length > 0 ? checkIns[checkIns.length - 1].bodyFat : 17.4}
+            unit="%"
+            subtitle="Laatste meting"
+            icon={Activity}
+            gradient="fitness"
+            trend={{ value: -0.4, isPositive: true }}
+          />
+          <MetricCard
+            title="Calorieën"
+            value={currentIntake.calories}
+            unit="kcal"
+            subtitle="Vandaag gegeten"
+            icon={Flame}
+            gradient="nutrition"
+            trend={{ value: Math.round((currentIntake.calories / todayMacros.calories) * 100), isPositive: true }}
+          />
+          <MetricCard
+            title="Water"
+            value={todayTracking?.water || 0}
+            unit="L"
+            subtitle="Vandaag gedronken"
+            icon={Droplets}
+            gradient="wellness"
+            trend={{ value: Math.round(((todayTracking?.water || 0) / 2.5) * 100), isPositive: true }}
           />
         </div>
-        <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent mb-2">
-          Welkom terug! 👋
-        </h1>
-        <p className="text-muted-foreground mb-4">
-          Hier is je dagelijkse overzicht
-        </p>
-        
-        {/* Day Type Banner */}
-        {cyclingSettings.enabled && (
-          <div className={`inline-flex items-center px-4 py-2 rounded-full text-sm font-medium mb-2 ${
-            isHighDay 
-              ? 'bg-gradient-to-r from-fitness/20 to-primary/20 text-fitness border border-fitness/30' 
-              : 'bg-gradient-to-r from-wellness/20 to-accent/20 text-wellness border border-wellness/30'
-          }`}>
-            {isHighDay ? '🏋️ Hoogdag - Training' : '🛌 Laagdag - Rust'}
-            <span className="ml-2 text-xs opacity-75">
-              {isHighDay ? 'Meer energie voor je training!' : 'Optimaliseer herstel en vetverlies'}
-            </span>
-          </div>
-        )}
-      </div>
 
-      {/* Quick Stats Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricCard
-          title="Gewicht"
-          value={checkIns.length > 0 ? checkIns[checkIns.length - 1].weight : 74.8}
-          unit="kg"
-          subtitle="Laatste check-in"
-          icon={Scale}
-          gradient="wellness"
-          trend={{ value: -0.4, isPositive: true }}
-        />
-        <MetricCard
-          title="Vetpercentage"
-          value={checkIns.length > 0 ? checkIns[checkIns.length - 1].bodyFat : 17.4}
-          unit="%"
-          subtitle="Laatste meting"
-          icon={Activity}
-          gradient="fitness"
-          trend={{ value: -0.4, isPositive: true }}
-        />
-        <MetricCard
-          title="Calorieën"
-          value={currentIntake.calories}
-          unit="kcal"
-          subtitle="Vandaag gegeten"
-          icon={Flame}
-          gradient="nutrition"
-          trend={{ value: Math.round((currentIntake.calories / todayMacros.calories) * 100), isPositive: true }}
-        />
-        <MetricCard
-          title="Water"
-          value={todayTracking?.water || 0}
-          unit="L"
-          subtitle="Vandaag gedronken"
-          icon={Droplets}
-          gradient="wellness"
-          trend={{ value: Math.round(((todayTracking?.water || 0) / 2.5) * 100), isPositive: true }}
-        />
-      </div>
+        {/* Body Measurements */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <MetricCard
+            title="Taille"
+            value={checkIns.length > 0 && checkIns[checkIns.length - 1].measurements ? checkIns[checkIns.length - 1].measurements.waist : 85}
+            unit="cm"
+            subtitle="Laatste meting"
+            icon={Ruler}
+            gradient="wellness"
+            trend={{ 
+              value: checkIns.length > 1 && checkIns[checkIns.length - 1].measurements && checkIns[checkIns.length - 2].measurements ? 
+                Math.round((checkIns[checkIns.length - 1].measurements.waist - checkIns[checkIns.length - 2].measurements.waist) * 10) / 10 : -1, 
+              isPositive: checkIns.length > 1 && checkIns[checkIns.length - 1].measurements && checkIns[checkIns.length - 2].measurements ? 
+                checkIns[checkIns.length - 1].measurements.waist < checkIns[checkIns.length - 2].measurements.waist : true 
+            }}
+          />
+          <MetricCard
+            title="Borst"
+            value={checkIns.length > 0 && checkIns[checkIns.length - 1].measurements ? checkIns[checkIns.length - 1].measurements.chest : 104}
+            unit="cm"
+            subtitle="Laatste meting"
+            icon={Ruler}
+            gradient="fitness"
+            trend={{ 
+              value: checkIns.length > 1 && checkIns[checkIns.length - 1].measurements && checkIns[checkIns.length - 2].measurements ? 
+                Math.round((checkIns[checkIns.length - 1].measurements.chest - checkIns[checkIns.length - 2].measurements.chest) * 10) / 10 : 0, 
+              isPositive: checkIns.length > 1 && checkIns[checkIns.length - 1].measurements && checkIns[checkIns.length - 2].measurements ? 
+                checkIns[checkIns.length - 1].measurements.chest >= checkIns[checkIns.length - 2].measurements.chest : true 
+            }}
+          />
+          <MetricCard
+            title="Armen"
+            value={checkIns.length > 0 && checkIns[checkIns.length - 1].measurements ? checkIns[checkIns.length - 1].measurements.arms : 35.5}
+            unit="cm"
+            subtitle="Laatste meting"
+            icon={Ruler}
+            gradient="nutrition"
+            trend={{ 
+              value: checkIns.length > 1 && checkIns[checkIns.length - 1].measurements && checkIns[checkIns.length - 2].measurements ? 
+                Math.round((checkIns[checkIns.length - 1].measurements.arms - checkIns[checkIns.length - 2].measurements.arms) * 10) / 10 : 0, 
+              isPositive: checkIns.length > 1 && checkIns[checkIns.length - 1].measurements && checkIns[checkIns.length - 2].measurements ? 
+                checkIns[checkIns.length - 1].measurements.arms >= checkIns[checkIns.length - 2].measurements.arms : true 
+            }}
+          />
+          <MetricCard
+            title="Benen"
+            value={checkIns.length > 0 && checkIns[checkIns.length - 1].measurements ? checkIns[checkIns.length - 1].measurements.legs : 56.5}
+            unit="cm"
+            subtitle="Laatste meting"
+            icon={Ruler}
+            gradient="primary"
+            trend={{ 
+              value: checkIns.length > 1 && checkIns[checkIns.length - 1].measurements && checkIns[checkIns.length - 2].measurements ? 
+                Math.round((checkIns[checkIns.length - 1].measurements.legs - checkIns[checkIns.length - 2].measurements.legs) * 10) / 10 : 0, 
+              isPositive: checkIns.length > 1 && checkIns[checkIns.length - 1].measurements && checkIns[checkIns.length - 2].measurements ? 
+                checkIns[checkIns.length - 1].measurements.legs >= checkIns[checkIns.length - 2].measurements.legs : true 
+            }}
+          />
+        </div>
 
-      {/* Body Measurements */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricCard
-          title="Taille"
-          value={checkIns.length > 0 && checkIns[checkIns.length - 1].measurements ? checkIns[checkIns.length - 1].measurements.waist : 85}
-          unit="cm"
-          subtitle="Laatste meting"
-          icon={Ruler}
-          gradient="wellness"
-          trend={{ 
-            value: checkIns.length > 1 && checkIns[checkIns.length - 1].measurements && checkIns[checkIns.length - 2].measurements ? 
-              Math.round((checkIns[checkIns.length - 1].measurements.waist - checkIns[checkIns.length - 2].measurements.waist) * 10) / 10 : -1, 
-            isPositive: checkIns.length > 1 && checkIns[checkIns.length - 1].measurements && checkIns[checkIns.length - 2].measurements ? 
-              checkIns[checkIns.length - 1].measurements.waist < checkIns[checkIns.length - 2].measurements.waist : true 
-          }}
-        />
-        <MetricCard
-          title="Borst"
-          value={checkIns.length > 0 && checkIns[checkIns.length - 1].measurements ? checkIns[checkIns.length - 1].measurements.chest : 104}
-          unit="cm"
-          subtitle="Laatste meting"
-          icon={Ruler}
-          gradient="fitness"
-          trend={{ 
-            value: checkIns.length > 1 && checkIns[checkIns.length - 1].measurements && checkIns[checkIns.length - 2].measurements ? 
-              Math.round((checkIns[checkIns.length - 1].measurements.chest - checkIns[checkIns.length - 2].measurements.chest) * 10) / 10 : 0, 
-            isPositive: checkIns.length > 1 && checkIns[checkIns.length - 1].measurements && checkIns[checkIns.length - 2].measurements ? 
-              checkIns[checkIns.length - 1].measurements.chest >= checkIns[checkIns.length - 2].measurements.chest : true 
-          }}
-        />
-        <MetricCard
-          title="Armen"
-          value={checkIns.length > 0 && checkIns[checkIns.length - 1].measurements ? checkIns[checkIns.length - 1].measurements.arms : 35.5}
-          unit="cm"
-          subtitle="Laatste meting"
-          icon={Ruler}
-          gradient="nutrition"
-          trend={{ 
-            value: checkIns.length > 1 && checkIns[checkIns.length - 1].measurements && checkIns[checkIns.length - 2].measurements ? 
-              Math.round((checkIns[checkIns.length - 1].measurements.arms - checkIns[checkIns.length - 2].measurements.arms) * 10) / 10 : 0, 
-            isPositive: checkIns.length > 1 && checkIns[checkIns.length - 1].measurements && checkIns[checkIns.length - 2].measurements ? 
-              checkIns[checkIns.length - 1].measurements.arms >= checkIns[checkIns.length - 2].measurements.arms : true 
-          }}
-        />
-        <MetricCard
-          title="Benen"
-          value={checkIns.length > 0 && checkIns[checkIns.length - 1].measurements ? checkIns[checkIns.length - 1].measurements.legs : 56.5}
-          unit="cm"
-          subtitle="Laatste meting"
-          icon={Ruler}
-          gradient="primary"
-          trend={{ 
-            value: checkIns.length > 1 && checkIns[checkIns.length - 1].measurements && checkIns[checkIns.length - 2].measurements ? 
-              Math.round((checkIns[checkIns.length - 1].measurements.legs - checkIns[checkIns.length - 2].measurements.legs) * 10) / 10 : 0, 
-            isPositive: checkIns.length > 1 && checkIns[checkIns.length - 1].measurements && checkIns[checkIns.length - 2].measurements ? 
-              checkIns[checkIns.length - 1].measurements.legs >= checkIns[checkIns.length - 2].measurements.legs : true 
-          }}
-        />
-      </div>
+        {/* Additional Stats */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <MetricCard
+            title="Slaap"
+            value={checkIns.length > 0 && checkIns[checkIns.length - 1].reflection ? checkIns[checkIns.length - 1].reflection.sleepQuality : todayTracking?.sleep || 8}
+            unit={checkIns.length > 0 && checkIns[checkIns.length - 1].reflection ? "/10" : "uur"}
+            subtitle={checkIns.length > 0 && checkIns[checkIns.length - 1].reflection ? "Kwaliteit rating" : "Afgelopen nacht"}
+            icon={Timer}
+            gradient="wellness"
+          />
+          <MetricCard
+            title="Stress"
+            value={checkIns.length > 0 && checkIns[checkIns.length - 1].reflection ? checkIns[checkIns.length - 1].reflection.stressLevel : 4}
+            unit="/10"
+            subtitle="Laatste week"
+            icon={TrendingUp}
+            gradient="primary"
+          />
+          <MetricCard
+            title="Energie"
+            value={checkIns.length > 0 && checkIns[checkIns.length - 1].reflection ? checkIns[checkIns.length - 1].reflection.energyLevel : 7}
+            unit="/10"
+            subtitle="Laatste week"
+            icon={Zap}
+            gradient="fitness"
+          />
+          <MetricCard
+            title="Dieet Type"
+            value={checkIns.length > 0 ? checkIns[checkIns.length - 1].dietType : "Afvallen"}
+            unit=""
+            subtitle="Huidig programma"
+            icon={Apple}
+            gradient="nutrition"
+          />
+        </div>
 
-      {/* Additional Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricCard
-          title="Slaap"
-          value={checkIns.length > 0 && checkIns[checkIns.length - 1].reflection ? checkIns[checkIns.length - 1].reflection.sleepQuality : todayTracking?.sleep || 8}
-          unit={checkIns.length > 0 && checkIns[checkIns.length - 1].reflection ? "/10" : "uur"}
-          subtitle={checkIns.length > 0 && checkIns[checkIns.length - 1].reflection ? "Kwaliteit rating" : "Afgelopen nacht"}
-          icon={Timer}
-          gradient="wellness"
-        />
-        <MetricCard
-          title="Stress"
-          value={checkIns.length > 0 && checkIns[checkIns.length - 1].reflection ? checkIns[checkIns.length - 1].reflection.stressLevel : 4}
-          unit="/10"
-          subtitle="Laatste week"
-          icon={TrendingUp}
-          gradient="primary"
-        />
-        <MetricCard
-          title="Energie"
-          value={checkIns.length > 0 && checkIns[checkIns.length - 1].reflection ? checkIns[checkIns.length - 1].reflection.energyLevel : 7}
-          unit="/10"
-          subtitle="Laatste week"
-          icon={Zap}
-          gradient="fitness"
-        />
-        <MetricCard
-          title="Dieet Type"
-          value={checkIns.length > 0 ? checkIns[checkIns.length - 1].dietType : "Afvallen"}
-          unit=""
-          subtitle="Huidig programma"
-          icon={Apple}
-          gradient="nutrition"
-        />
-      </div>
-
-      {/* Today's Macros */}
-      <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Target className="h-5 w-5 text-primary" />
-            Macro Voortgang Vandaag
-            {cyclingSettings.enabled && (
-              <span className={`text-xs px-2 py-1 rounded-full ${
-                isHighDay ? 'bg-fitness/20 text-fitness' : 'bg-wellness/20 text-wellness'
-              }`}>
-                {isHighDay ? 'Hoogdag' : 'Laagdag'}
-              </span>
-            )}
-          </CardTitle>
-        </CardHeader>
+        {/* Today's Macros */}
+        <Card className="border border-border bg-white shadow-card">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-lg font-semibold">
+              <Target className="h-5 w-5 text-primary" />
+              Macro Voortgang Vandaag
+              {cyclingSettings.enabled && (
+                <span className={`text-xs px-2 py-1 rounded-full border ${
+                  isHighDay ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-green-50 text-green-700 border-green-200'
+                }`}>
+                  {isHighDay ? 'Hoogdag' : 'Laagdag'}
+                </span>
+              )}
+            </CardTitle>
+          </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4">
             {/* Calories */}
@@ -337,50 +316,50 @@ const Dashboard = () => {
         </CardContent>
       </Card>
 
-      {/* Quick Actions */}
-      <div className="grid grid-cols-2 gap-4">
-        <Card 
-          className="p-4 cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br from-nutrition/10 to-orange-400/10 border-nutrition/20"
-          onClick={handleNavigateToTracker}
-        >
-          <div className="flex items-center space-x-3">
-            <div className="p-2 rounded-lg bg-nutrition/20">
-              <Plus className="h-5 w-5 text-nutrition" />
+        {/* Quick Actions */}
+        <div className="grid grid-cols-2 gap-4">
+          <Card 
+            className="p-4 cursor-pointer hover:shadow-medium transition-all duration-200 border border-border bg-white"
+            onClick={handleNavigateToTracker}
+          >
+            <div className="flex items-center space-x-3">
+              <div className="p-2 rounded-lg bg-blue-50">
+                <Plus className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <h3 className="font-medium text-foreground">Voedsel Toevoegen</h3>
+                <p className="text-xs text-muted-foreground">Log je maaltijd</p>
+              </div>
             </div>
-            <div>
-              <h3 className="font-medium">Voedsel Toevoegen</h3>
-              <p className="text-xs text-muted-foreground">Log je maaltijd</p>
-            </div>
-          </div>
-        </Card>
+          </Card>
 
-        <Card 
-          className="p-4 cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br from-fitness/10 to-blue-400/10 border-fitness/20"
-          onClick={handleNavigateToCheckIn}
-        >
-          <div className="flex items-center space-x-3">
-            <div className="p-2 rounded-lg bg-fitness/20">
-              <Calendar className="h-5 w-5 text-fitness" />
+          <Card 
+            className="p-4 cursor-pointer hover:shadow-medium transition-all duration-200 border border-border bg-white"
+            onClick={handleNavigateToCheckIn}
+          >
+            <div className="flex items-center space-x-3">
+              <div className="p-2 rounded-lg bg-blue-50">
+                <Calendar className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <h3 className="font-medium text-foreground">Wekelijkse Check-in</h3>
+                <p className="text-xs text-muted-foreground">Update je voortgang</p>
+              </div>
             </div>
-            <div>
-              <h3 className="font-medium">Wekelijkse Check-in</h3>
-              <p className="text-xs text-muted-foreground">Update je voortgang</p>
-            </div>
-          </div>
-        </Card>
-      </div>
+          </Card>
+        </div>
 
-      {/* Weekly Calorie Chart */}
-      <Card className="border-border/50 bg-gradient-to-br from-card to-card/50 backdrop-blur-sm">
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <BarChart3 className="h-5 w-5 text-primary" />
-              Calorie Voortgang Deze Week
-            </CardTitle>
-            <TrainingScheduleSettings />
-          </div>
-        </CardHeader>
+        {/* Weekly Calorie Chart */}
+        <Card className="border border-border bg-white shadow-card">
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <CardTitle className="flex items-center gap-2 text-lg font-semibold">
+                <BarChart3 className="h-5 w-5 text-primary" />
+                Calorie Voortgang Deze Week
+              </CardTitle>
+              <TrainingScheduleSettings />
+            </div>
+          </CardHeader>
         <CardContent>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
@@ -674,7 +653,8 @@ const Dashboard = () => {
             ))}
           </div>
         </CardContent>
-      </Card>
+        </Card>
+      </div>
     </div>
   );
 };

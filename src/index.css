@@ -2,63 +2,63 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Tailer-Made Fitness App Design System - Modern 2025 */
+/* Carbon-inspired Clean Design System - Professional & Scientific */
 
 @layer base {
   :root {
-    /* Modern fitness gradient palette */
+    /* Clean professional palette */
     --background: 0 0% 100%;
-    --foreground: 210 15% 15%;
+    --foreground: 210 11% 15%;
 
     --card: 0 0% 100%;
-    --card-foreground: 210 15% 15%;
-    --card-glass: 0 0% 100% / 0.8;
+    --card-foreground: 210 11% 15%;
+    --card-glass: 0 0% 100% / 0.9;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 210 15% 15%;
+    --popover-foreground: 210 11% 15%;
 
-    /* Energetic fitness brand colors */
-    --primary: 14 90% 60%; /* Vibrant orange */
+    /* Professional blue brand colors - Carbon inspired */
+    --primary: 213 94% 68%; /* Clean blue like Carbon */
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 14 95% 70%;
+    --primary-glow: 213 94% 78%;
 
-    --secondary: 260 15% 95%;
-    --secondary-foreground: 210 15% 25%;
+    --secondary: 210 40% 98%;
+    --secondary-foreground: 210 11% 15%;
 
-    --muted: 220 13% 96%;
-    --muted-foreground: 220 9% 46%;
+    --muted: 210 40% 98%;
+    --muted-foreground: 215.4 16.3% 46.9%;
 
-    --accent: 270 95% 65%; /* Purple accent */
-    --accent-foreground: 0 0% 100%;
+    --accent: 210 40% 96%; /* Subtle accent */
+    --accent-foreground: 210 11% 15%;
 
-    --success: 120 60% 50%;
+    --success: 142 76% 36%;
     --success-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 14 90% 60%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 213 94% 68%;
 
-    /* Fitness app specific colors */
+    /* Clean category colors */
     --nutrition: 25 95% 53%; /* Orange for nutrition */
-    --fitness: 200 95% 50%; /* Blue for fitness */
-    --wellness: 120 40% 50%; /* Green for wellness */
+    --fitness: 213 94% 68%; /* Blue for fitness */
+    --wellness: 142 76% 36%; /* Green for wellness */
 
-    /* Gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+    /* Subtle gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(213 94% 78%));
     --gradient-secondary: linear-gradient(180deg, hsl(var(--background)), hsl(var(--muted)));
-    --gradient-card: linear-gradient(135deg, hsl(var(--card-glass)), hsl(var(--muted)));
-    --gradient-nutrition: linear-gradient(135deg, hsl(var(--nutrition)), hsl(14 85% 65%));
-    --gradient-fitness: linear-gradient(135deg, hsl(var(--fitness)), hsl(220 85% 65%));
-    --gradient-wellness: linear-gradient(135deg, hsl(var(--wellness)), hsl(140 50% 60%));
+    --gradient-card: linear-gradient(135deg, hsl(var(--card-glass)), hsl(var(--accent)));
+    --gradient-nutrition: linear-gradient(135deg, hsl(var(--nutrition)), hsl(25 85% 65%));
+    --gradient-fitness: linear-gradient(135deg, hsl(var(--fitness)), hsl(213 85% 78%));
+    --gradient-wellness: linear-gradient(135deg, hsl(var(--wellness)), hsl(142 70% 50%));
 
-    /* Modern shadows */
-    --shadow-subtle: 0 2px 10px -2px hsl(var(--primary) / 0.1);
-    --shadow-medium: 0 8px 30px -8px hsl(var(--primary) / 0.15);
-    --shadow-glow: 0 0 40px hsl(var(--primary-glow) / 0.3);
-    --shadow-card: 0 4px 20px -4px hsl(220 13% 10% / 0.1);
+    /* Clean shadows - Carbon style */
+    --shadow-subtle: 0 1px 3px 0 hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
+    --shadow-medium: 0 4px 6px -1px hsl(0 0% 0% / 0.1), 0 2px 4px -2px hsl(0 0% 0% / 0.1);
+    --shadow-glow: 0 0 15px hsl(var(--primary) / 0.15);
+    --shadow-card: 0 1px 3px 0 hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
 
     /* Animations */
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
