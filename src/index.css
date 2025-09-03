@@ -72,6 +72,13 @@
     --shadow-neon: 0 0 20px hsl(var(--neon) / 0.5), 0 0 40px hsl(var(--neon) / 0.2);
     --shadow-tech: 0 8px 32px hsl(var(--tech) / 0.15), 0 0 0 1px hsl(var(--primary) / 0.1);
 
+    /* Neumorphism shadows */
+    --shadow-neumorph-light: 8px 8px 16px hsl(var(--muted) / 0.4), -8px -8px 16px hsl(0 0% 100% / 0.9);
+    --shadow-neumorph-inset: inset 8px 8px 16px hsl(var(--muted) / 0.4), inset -8px -8px 16px hsl(0 0% 100% / 0.9);
+    --shadow-neumorph-subtle: 4px 4px 8px hsl(var(--muted) / 0.3), -4px -4px 8px hsl(0 0% 100% / 0.8);
+    --shadow-neumorph-pressed: inset 4px 4px 8px hsl(var(--muted) / 0.3), inset -4px -4px 8px hsl(0 0% 100% / 0.8);
+    --shadow-neumorph-floating: 12px 12px 24px hsl(var(--muted) / 0.5), -12px -12px 24px hsl(0 0% 100% / 1);
+
     /* Smooth character animations */
     --transition-smooth: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     --transition-spring: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
@@ -226,6 +233,37 @@
 
   .shadow-tech {
     box-shadow: var(--shadow-tech);
+  }
+
+  /* Neumorphism utilities */
+  .neumorph {
+    @apply bg-background border-0 rounded-3xl transition-all duration-300;
+    box-shadow: var(--shadow-neumorph-light);
+  }
+
+  .neumorph:hover {
+    @apply transform translate-y-[-2px];
+    box-shadow: var(--shadow-neumorph-floating);
+  }
+
+  .neumorph:active {
+    @apply transform translate-y-[0px];
+    box-shadow: var(--shadow-neumorph-pressed);
+  }
+
+  .neumorph-inset {
+    @apply bg-background border-0 rounded-3xl;
+    box-shadow: var(--shadow-neumorph-inset);
+  }
+
+  .neumorph-subtle {
+    @apply bg-background border-0 rounded-3xl transition-all duration-200;
+    box-shadow: var(--shadow-neumorph-subtle);
+  }
+
+  .neumorph-floating {
+    @apply bg-background border-0 rounded-3xl;
+    box-shadow: var(--shadow-neumorph-floating);
   }
 
   .gradient-text {

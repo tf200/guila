@@ -50,7 +50,7 @@ const MetricCard: React.FC<MetricCardProps> = ({
 
   return (
     <Card className={cn(
-      "relative overflow-hidden card-elevated group rounded-3xl tech-scan",
+      "relative overflow-hidden neumorph group tech-scan",
       borderClasses[gradient],
       className
     )}>
@@ -65,7 +65,7 @@ const MetricCard: React.FC<MetricCardProps> = ({
           {title}
         </CardTitle>
         <div className={cn(
-          "p-2 rounded-2xl transition-all duration-300 group-hover:scale-110 group-hover:shadow-glow",
+          "neumorph-subtle p-2 transition-all duration-300 group-hover:scale-110 group-hover:shadow-glow",
           iconClasses[gradient]
         )}>
           <Icon className="h-4 w-4" />

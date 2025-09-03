@@ -29,12 +29,12 @@ const Layout = ({ children, activeTab, onTabChange }: LayoutProps) => {
   return (
     <div className="min-h-screen bg-background">
       {/* High-tech header */}
-      <header className="glass-card border-b border-white/10 sticky top-0 z-50 shadow-tech">
+      <header className="neumorph border-b border-white/10 sticky top-0 z-50 shadow-tech">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              <div className="w-10 h-10 rounded-3xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-neon animate-float animate-pulse-glow tech-scan">
-                <span className="text-white font-bold text-xl">T</span>
+              <div className="neumorph-subtle w-10 h-10 flex items-center justify-center shadow-neon animate-float animate-pulse-glow tech-scan">
+                <span className="text-primary font-bold text-xl neon-text">T</span>
               </div>
               <div>
                 <h1 className="text-xl font-bold gradient-text neon-text">
@@ -47,10 +47,10 @@ const Layout = ({ children, activeTab, onTabChange }: LayoutProps) => {
               <ViewModeToggle />
               <button
                 onClick={() => onTabChange('profiel')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-2xl transition-all duration-300 font-medium tech-scan ${
+                className={`neumorph-subtle flex items-center gap-2 px-4 py-2 transition-all duration-300 font-medium tech-scan ${
                   activeTab === 'profiel' 
                     ? 'bg-gradient-to-r from-primary to-accent text-white shadow-glow transform scale-105 animate-pulse-glow' 
-                    : 'text-muted-foreground hover:text-foreground hover:bg-white/10 backdrop-blur-sm'
+                    : 'text-muted-foreground hover:text-foreground hover:shadow-neumorph-floating'
                 }`}
               >
                 <User size={18} />
@@ -67,7 +67,7 @@ const Layout = ({ children, activeTab, onTabChange }: LayoutProps) => {
       </main>
 
       {/* High-tech bottom navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 glass-card border-t border-white/10 shadow-tech z-50">
+      <nav className="fixed bottom-0 left-0 right-0 neumorph border-t border-white/10 shadow-tech z-50">
         <div className="container mx-auto px-4 py-3">
           <div className="flex justify-center">
             <div className="flex space-x-2 w-full max-w-2xl">
@@ -75,10 +75,10 @@ const Layout = ({ children, activeTab, onTabChange }: LayoutProps) => {
                 <button
                   key={item.id}
                   onClick={() => onTabChange(item.id)}
-                  className={`flex flex-col items-center justify-center px-3 py-3 rounded-3xl transition-all duration-300 flex-1 group tech-scan ${
+                  className={`neumorph-subtle flex flex-col items-center justify-center px-3 py-3 transition-all duration-300 flex-1 group tech-scan ${
                     activeTab === item.id
                       ? 'text-primary bg-gradient-to-r from-primary/10 to-accent/10 shadow-neon transform scale-105 animate-pulse-glow'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-white/5 backdrop-blur-sm'
+                      : 'text-muted-foreground hover:text-foreground hover:shadow-neumorph-floating'
                   }`}
                 >
                   <item.icon size={20} className="transition-transform duration-200 group-hover:scale-110" />
