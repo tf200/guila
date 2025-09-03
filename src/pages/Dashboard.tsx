@@ -170,57 +170,57 @@ const Dashboard = () => {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
           title="Taille"
-          value={checkIns.length > 0 ? checkIns[checkIns.length - 1].measurements.waist : 85}
+          value={checkIns.length > 0 && checkIns[checkIns.length - 1].measurements ? checkIns[checkIns.length - 1].measurements.waist : 85}
           unit="cm"
           subtitle="Laatste meting"
           icon={Ruler}
           gradient="wellness"
           trend={{ 
-            value: checkIns.length > 1 ? 
+            value: checkIns.length > 1 && checkIns[checkIns.length - 1].measurements && checkIns[checkIns.length - 2].measurements ? 
               Math.round((checkIns[checkIns.length - 1].measurements.waist - checkIns[checkIns.length - 2].measurements.waist) * 10) / 10 : -1, 
-            isPositive: checkIns.length > 1 ? 
+            isPositive: checkIns.length > 1 && checkIns[checkIns.length - 1].measurements && checkIns[checkIns.length - 2].measurements ? 
               checkIns[checkIns.length - 1].measurements.waist < checkIns[checkIns.length - 2].measurements.waist : true 
           }}
         />
         <MetricCard
           title="Borst"
-          value={checkIns.length > 0 ? checkIns[checkIns.length - 1].measurements.chest : 104}
+          value={checkIns.length > 0 && checkIns[checkIns.length - 1].measurements ? checkIns[checkIns.length - 1].measurements.chest : 104}
           unit="cm"
           subtitle="Laatste meting"
           icon={Ruler}
           gradient="fitness"
           trend={{ 
-            value: checkIns.length > 1 ? 
+            value: checkIns.length > 1 && checkIns[checkIns.length - 1].measurements && checkIns[checkIns.length - 2].measurements ? 
               Math.round((checkIns[checkIns.length - 1].measurements.chest - checkIns[checkIns.length - 2].measurements.chest) * 10) / 10 : 0, 
-            isPositive: checkIns.length > 1 ? 
+            isPositive: checkIns.length > 1 && checkIns[checkIns.length - 1].measurements && checkIns[checkIns.length - 2].measurements ? 
               checkIns[checkIns.length - 1].measurements.chest >= checkIns[checkIns.length - 2].measurements.chest : true 
           }}
         />
         <MetricCard
           title="Armen"
-          value={checkIns.length > 0 ? checkIns[checkIns.length - 1].measurements.arms : 35.5}
+          value={checkIns.length > 0 && checkIns[checkIns.length - 1].measurements ? checkIns[checkIns.length - 1].measurements.arms : 35.5}
           unit="cm"
           subtitle="Laatste meting"
           icon={Ruler}
           gradient="nutrition"
           trend={{ 
-            value: checkIns.length > 1 ? 
+            value: checkIns.length > 1 && checkIns[checkIns.length - 1].measurements && checkIns[checkIns.length - 2].measurements ? 
               Math.round((checkIns[checkIns.length - 1].measurements.arms - checkIns[checkIns.length - 2].measurements.arms) * 10) / 10 : 0, 
-            isPositive: checkIns.length > 1 ? 
+            isPositive: checkIns.length > 1 && checkIns[checkIns.length - 1].measurements && checkIns[checkIns.length - 2].measurements ? 
               checkIns[checkIns.length - 1].measurements.arms >= checkIns[checkIns.length - 2].measurements.arms : true 
           }}
         />
         <MetricCard
           title="Benen"
-          value={checkIns.length > 0 ? checkIns[checkIns.length - 1].measurements.legs : 56.5}
+          value={checkIns.length > 0 && checkIns[checkIns.length - 1].measurements ? checkIns[checkIns.length - 1].measurements.legs : 56.5}
           unit="cm"
           subtitle="Laatste meting"
           icon={Ruler}
           gradient="primary"
           trend={{ 
-            value: checkIns.length > 1 ? 
+            value: checkIns.length > 1 && checkIns[checkIns.length - 1].measurements && checkIns[checkIns.length - 2].measurements ? 
               Math.round((checkIns[checkIns.length - 1].measurements.legs - checkIns[checkIns.length - 2].measurements.legs) * 10) / 10 : 0, 
-            isPositive: checkIns.length > 1 ? 
+            isPositive: checkIns.length > 1 && checkIns[checkIns.length - 1].measurements && checkIns[checkIns.length - 2].measurements ? 
               checkIns[checkIns.length - 1].measurements.legs >= checkIns[checkIns.length - 2].measurements.legs : true 
           }}
         />
@@ -504,10 +504,10 @@ const Dashboard = () => {
               <LineChart data={checkIns.length > 0 
                 ? checkIns.slice(-4).map((checkIn, index) => ({
                     week: `Week ${index + 1}`,
-                    waist: checkIn.measurements.waist,
-                    chest: checkIn.measurements.chest,
-                    arms: checkIn.measurements.arms,
-                    legs: checkIn.measurements.legs
+                    waist: checkIn.measurements?.waist || 85,
+                    chest: checkIn.measurements?.chest || 104,
+                    arms: checkIn.measurements?.arms || 35.5,
+                    legs: checkIn.measurements?.legs || 56.5
                   }))
                 : [
                     { week: 'Week 1', waist: 88, chest: 105, arms: 36, legs: 58 },
