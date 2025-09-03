@@ -50,7 +50,7 @@ const MetricCard: React.FC<MetricCardProps> = ({
 
   return (
     <Card className={cn(
-      "relative overflow-hidden card-elevated group",
+      "relative overflow-hidden card-elevated group rounded-3xl",
       borderClasses[gradient],
       className
     )}>
@@ -65,7 +65,7 @@ const MetricCard: React.FC<MetricCardProps> = ({
           {title}
         </CardTitle>
         <div className={cn(
-          "p-2 rounded-xl transition-all duration-200 group-hover:scale-110",
+          "p-2 rounded-2xl transition-all duration-200 group-hover:scale-110",
           iconClasses[gradient]
         )}>
           <Icon className="h-4 w-4" />
@@ -93,7 +93,7 @@ const MetricCard: React.FC<MetricCardProps> = ({
           
           {trend && (
             <div className={cn(
-              "text-xs font-medium px-2 py-1 rounded-full transition-all duration-200",
+              "text-xs font-medium px-3 py-1.5 rounded-full transition-all duration-200",
               trend.isPositive 
                 ? "text-success bg-success-light" 
                 : "text-destructive bg-red-50"

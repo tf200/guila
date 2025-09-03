@@ -33,7 +33,7 @@ const Layout = ({ children, activeTab, onTabChange }: LayoutProps) => {
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-large animate-float">
+              <div className="w-10 h-10 rounded-3xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-glow animate-float">
                 <span className="text-white font-bold text-xl">T</span>
               </div>
               <div>
@@ -47,7 +47,7 @@ const Layout = ({ children, activeTab, onTabChange }: LayoutProps) => {
               <ViewModeToggle />
               <button
                 onClick={() => onTabChange('profiel')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-200 font-medium ${
+                className={`flex items-center gap-2 px-4 py-2 rounded-2xl transition-all duration-200 font-medium ${
                   activeTab === 'profiel' 
                     ? 'bg-primary text-white shadow-medium transform scale-105' 
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted'
@@ -75,7 +75,7 @@ const Layout = ({ children, activeTab, onTabChange }: LayoutProps) => {
                 <button
                   key={item.id}
                   onClick={() => onTabChange(item.id)}
-                  className={`flex flex-col items-center justify-center px-3 py-3 rounded-2xl transition-all duration-200 flex-1 group ${
+                  className={`flex flex-col items-center justify-center px-3 py-3 rounded-3xl transition-all duration-200 flex-1 group ${
                     activeTab === item.id
                       ? 'text-primary bg-primary-light shadow-medium transform scale-105'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted'

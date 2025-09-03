@@ -70,7 +70,7 @@
     --transition-spring: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     --transition-bounce: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 
-    --radius: 0.75rem; /* More rounded for friendliness */
+    --radius: 1rem; /* Extra rounded for character */
 
     --sidebar-background: 0 0% 98%;
 
@@ -172,11 +172,26 @@
 @layer components {
   /* Character-rich component styles */
   .card-elevated {
-    @apply bg-white border border-border shadow-card hover:shadow-large transition-all duration-300 ease-out;
+    @apply bg-white border border-border transition-all duration-300 ease-out rounded-2xl;
+    box-shadow: var(--shadow-card);
   }
 
   .card-elevated:hover {
     @apply transform translate-y-[-2px];
+    box-shadow: var(--shadow-large);
+  }
+
+  /* Shadow utilities */
+  .shadow-card {
+    box-shadow: var(--shadow-card);
+  }
+
+  .shadow-large {
+    box-shadow: var(--shadow-large);
+  }
+
+  .shadow-glow {
+    box-shadow: var(--shadow-glow);
   }
 
   .gradient-text {
