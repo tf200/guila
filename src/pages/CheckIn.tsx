@@ -11,6 +11,7 @@ import { Progress } from "@/components/ui/progress";
 import { Slider } from "@/components/ui/slider";
 import { adjustMacrosBasedOnProgress } from "@/utils/macroCalculator";
 import { useAppData } from "@/hooks/useAppData";
+import MotivationalMessage from "@/components/MotivationalMessage";
 
 const CheckIn = () => {
   const [weight, setWeight] = useState("");
@@ -154,43 +155,55 @@ const CheckIn = () => {
       ];
 
   if (isSubmitted) {
+    const lastWeekWeight = 74.8;
+    const weightChange = parseFloat(weight) - lastWeekWeight;
+    const targetWeightChange = -0.5;
+    const bodyFatChange = parseFloat(bodyFat) - 17.4; // Mock previous body fat
+    
     return (
       <div className="max-w-md mx-auto pb-20 space-y-6">
         <div className="text-center py-8">
-          <div className="w-20 h-20 bg-gradient-to-br from-success to-green-400 rounded-full mx-auto mb-4 flex items-center justify-center">
+          <div className="neumorph-subtle w-20 h-20 bg-gradient-to-br from-success to-green-400 mx-auto mb-4 flex items-center justify-center animate-pulse-glow">
             <CheckCircle className="h-10 w-10 text-white" />
           </div>
-          <h1 className="text-2xl font-bold mb-2">Check-in Voltooid! 🎉</h1>
+          <h1 className="text-2xl font-bold mb-2 gradient-text">Check-in Voltooid! 🎉</h1>
           <p className="text-muted-foreground">
             Je macro's zijn automatisch aangepast op basis van je voortgang
           </p>
         </div>
 
-        <Card className="bg-gradient-to-br from-success/10 to-green-400/10 border-success/20">
+        <MotivationalMessage 
+          weightChange={weightChange}
+          bodyFatChange={bodyFatChange}
+          reflection={reflection}
+          targetWeightChange={targetWeightChange}
+        />
+
+        <Card className="neumorph bg-gradient-to-br from-success/10 to-green-400/10 border-success/20 tech-scan">
           <CardContent className="p-6 text-center space-y-4">
             <div className="flex items-center justify-center gap-2 mb-4">
               <Calculator className="h-5 w-5 text-success" />
               <h3 className="font-bold">Nieuwe Macro Doelen</h3>
             </div>
             <div className="grid grid-cols-4 gap-4 text-sm">
-              <div className="p-3 bg-white/50 rounded-lg">
+              <div className="neumorph-subtle p-3">
                 <span className="block font-medium text-primary">Calorieën</span>
-                <span className="text-lg font-bold">{adjustedMacros.calories}</span>
+                <span className="text-lg font-bold gradient-text">{adjustedMacros.calories}</span>
                 <span className="text-xs text-muted-foreground">kcal</span>
               </div>
-              <div className="p-3 bg-white/50 rounded-lg">
+              <div className="neumorph-subtle p-3">
                 <span className="block font-medium text-nutrition">Eiwitten</span>
-                <span className="text-lg font-bold">{adjustedMacros.protein}</span>
+                <span className="text-lg font-bold gradient-text">{adjustedMacros.protein}</span>
                 <span className="text-xs text-muted-foreground">gram</span>
               </div>
-              <div className="p-3 bg-white/50 rounded-lg">
+              <div className="neumorph-subtle p-3">
                 <span className="block font-medium text-fitness">Koolhydraten</span>
-                <span className="text-lg font-bold">{adjustedMacros.carbs}</span>
+                <span className="text-lg font-bold gradient-text">{adjustedMacros.carbs}</span>
                 <span className="text-xs text-muted-foreground">gram</span>
               </div>
-              <div className="p-3 bg-white/50 rounded-lg">
+              <div className="neumorph-subtle p-3">
                 <span className="block font-medium text-wellness">Vetten</span>
-                <span className="text-lg font-bold">{adjustedMacros.fat}</span>
+                <span className="text-lg font-bold gradient-text">{adjustedMacros.fat}</span>
                 <span className="text-xs text-muted-foreground">gram</span>
               </div>
             </div>
@@ -201,8 +214,7 @@ const CheckIn = () => {
         </Card>
 
         <Button 
-          variant="gradient" 
-          className="w-full"
+          className="w-full neumorph-subtle bg-gradient-to-r from-primary to-accent text-white shadow-glow hover:shadow-neon transition-all duration-300 tech-scan"
           onClick={() => {
             setIsSubmitted(false);
             // Trigger navigation to dashboard would go here
