@@ -31,6 +31,12 @@ export interface CheckInData {
   date: string;
   weight: number;
   bodyFat: number;
+  measurements: {
+    waist: number; // cm
+    chest: number; // cm
+    arms: number; // cm
+    legs: number; // cm
+  };
   reflection: {
     stressLevel: number; // 1-10
     sleepQuality: number; // 1-10
@@ -38,6 +44,7 @@ export interface CheckInData {
     hungerLevel: number; // 1-10
     compliance: number; // 1-10 "Hoe goed hield je je aan je plan?"
   };
+  dietType: string; // e.g., "Keto", "Afvallen", "Bulken", etc.
   macros: {
     calories: number;
     protein: number;

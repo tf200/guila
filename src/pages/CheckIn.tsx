@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Scale, TrendingDown, TrendingUp, Calendar, CheckCircle, Calculator, BarChart3, Brain, Moon, Zap, Coffee, Target } from "lucide-react";
+import { Scale, TrendingDown, TrendingUp, Calendar, CheckCircle, Calculator, BarChart3, Brain, Moon, Zap, Coffee, Target, Ruler } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { format, subWeeks, startOfWeek } from "date-fns";
 import { nl } from "date-fns/locale";
@@ -15,6 +15,13 @@ import { useAppData } from "@/hooks/useAppData";
 const CheckIn = () => {
   const [weight, setWeight] = useState("");
   const [bodyFat, setBodyFat] = useState("");
+  const [measurements, setMeasurements] = useState({
+    waist: "",
+    chest: "",
+    arms: "",
+    legs: ""
+  });
+  const [dietType, setDietType] = useState("");
   const [showReflection, setShowReflection] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [reflection, setReflection] = useState({
@@ -35,7 +42,7 @@ const CheckIn = () => {
   const { checkIns, addCheckIn, currentMacros } = useAppData();
 
   const handleWeightSubmit = () => {
-    if (weight && bodyFat) {
+    if (weight && bodyFat && measurements.waist && measurements.chest && measurements.arms && measurements.legs && dietType) {
       setShowReflection(true);
     }
   };
@@ -63,6 +70,13 @@ const CheckIn = () => {
       date: new Date().toISOString(),
       weight: parseFloat(weight),
       bodyFat: parseFloat(bodyFat),
+      measurements: {
+        waist: parseFloat(measurements.waist),
+        chest: parseFloat(measurements.chest),
+        arms: parseFloat(measurements.arms),
+        legs: parseFloat(measurements.legs)
+      },
+      dietType,
       reflection,
       macros: newMacros
     };
@@ -78,38 +92,64 @@ const CheckIn = () => {
   const weeklyData = checkIns.length > 0 
     ? checkIns.slice(-4).map((checkIn, index, arr) => {
         const prevWeight = index > 0 ? arr[index - 1].weight : checkIn.weight;
+        const prevBodyFat = index > 0 ? arr[index - 1].bodyFat : checkIn.bodyFat;
         const checkInDate = new Date(checkIn.date);
         return {
           week: `Week ${index + 1}`,
           date: format(checkInDate, "d MMM yyyy", { locale: nl }),
           weight: checkIn.weight,
-          change: index > 0 ? Math.round((checkIn.weight - prevWeight) * 10) / 10 : 0
+          bodyFat: checkIn.bodyFat,
+          dietType: checkIn.dietType,
+          measurements: checkIn.measurements,
+          reflection: checkIn.reflection,
+          weightChange: index > 0 ? Math.round((checkIn.weight - prevWeight) * 10) / 10 : 0,
+          bodyFatChange: index > 0 ? Math.round((checkIn.bodyFat - prevBodyFat) * 10) / 10 : 0
         };
       })
     : [
         { 
           week: "Week 1", 
           date: format(subWeeks(startOfWeek(new Date()), 3), "d MMM yyyy", { locale: nl }),
-          weight: 76.5, 
-          change: 0 
+          weight: 76.5,
+          bodyFat: 18.5,
+          dietType: "Afvallen",
+          measurements: { waist: 88, chest: 105, arms: 36, legs: 58 },
+          reflection: { stressLevel: 4, sleepQuality: 7, energyLevel: 6, hungerLevel: 5, compliance: 8 },
+          weightChange: 0,
+          bodyFatChange: 0
         },
         { 
           week: "Week 2", 
           date: format(subWeeks(startOfWeek(new Date()), 2), "d MMM yyyy", { locale: nl }),
-          weight: 75.8, 
-          change: -0.7 
+          weight: 75.8,
+          bodyFat: 18.1,
+          dietType: "Afvallen",
+          measurements: { waist: 87, chest: 105, arms: 36, legs: 57.5 },
+          reflection: { stressLevel: 5, sleepQuality: 6, energyLevel: 7, hungerLevel: 6, compliance: 7 },
+          weightChange: -0.7,
+          bodyFatChange: -0.4
         },
         { 
           week: "Week 3", 
           date: format(subWeeks(startOfWeek(new Date()), 1), "d MMM yyyy", { locale: nl }),
-          weight: 75.2, 
-          change: -0.6 
+          weight: 75.2,
+          bodyFat: 17.8,
+          dietType: "Afvallen", 
+          measurements: { waist: 86, chest: 104, arms: 35.5, legs: 57 },
+          reflection: { stressLevel: 3, sleepQuality: 8, energyLevel: 8, hungerLevel: 4, compliance: 9 },
+          weightChange: -0.6,
+          bodyFatChange: -0.3
         },
         { 
           week: "Week 4", 
           date: format(startOfWeek(new Date()), "d MMM yyyy", { locale: nl }),
-          weight: 74.8, 
-          change: -0.4 
+          weight: 74.8,
+          bodyFat: 17.4,
+          dietType: "Afvallen",
+          measurements: { waist: 85, chest: 104, arms: 35.5, legs: 56.5 },
+          reflection: { stressLevel: 4, sleepQuality: 7, energyLevel: 7, hungerLevel: 5, compliance: 8 },
+          weightChange: -0.4,
+          bodyFatChange: -0.4
         },
       ];
 
@@ -243,26 +283,87 @@ const CheckIn = () => {
         </CardHeader>
         <CardContent className="space-y-4">
           {weeklyData.map((week, index) => (
-            <div key={index} className="flex items-center justify-between py-3 border-b border-border/30 last:border-0">
-              <div className="flex items-center space-x-3">
-                <div className="w-2 h-2 rounded-full bg-primary"></div>
-                <div className="flex flex-col">
-                  <span className="text-sm font-medium">{week.week}</span>
-                  <span className="text-xs text-muted-foreground">{week.date}</span>
+            <div key={index} className="space-y-2 py-3 border-b border-border/30 last:border-0">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                  <div className="w-2 h-2 rounded-full bg-primary"></div>
+                  <div className="flex flex-col">
+                    <span className="text-sm font-medium">{week.week}</span>
+                    <span className="text-xs text-muted-foreground">{week.date}</span>
+                  </div>
+                </div>
+                <div className="text-xs px-2 py-1 rounded-full bg-primary/20 text-primary">
+                  {week.dietType}
                 </div>
               </div>
-              <div className="flex items-center space-x-2">
-                <span className="text-sm font-bold">{week.weight} kg</span>
-                {week.change !== 0 && (
-                  <div className={`flex items-center space-x-1 text-xs px-2 py-1 rounded-full ${
-                    week.change < 0 
-                      ? "bg-success/20 text-success" 
-                      : "bg-destructive/20 text-destructive"
-                  }`}>
-                    {week.change < 0 ? <TrendingDown className="h-3 w-3" /> : <TrendingUp className="h-3 w-3" />}
-                    <span>{Math.abs(week.change)}kg</span>
+              
+              <div className="grid grid-cols-2 gap-4 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Gewicht:</span>
+                  <div className="flex items-center space-x-1">
+                    <span className="font-medium">{week.weight} kg</span>
+                    {week.weightChange !== 0 && (
+                      <span className={week.weightChange < 0 ? "text-success" : "text-destructive"}>
+                        ({week.weightChange > 0 ? '+' : ''}{week.weightChange})
+                      </span>
+                    )}
                   </div>
-                )}
+                </div>
+                
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Vet%:</span>
+                  <div className="flex items-center space-x-1">
+                    <span className="font-medium">{week.bodyFat}%</span>
+                    {week.bodyFatChange !== 0 && (
+                      <span className={week.bodyFatChange < 0 ? "text-success" : "text-destructive"}>
+                        ({week.bodyFatChange > 0 ? '+' : ''}{week.bodyFatChange})
+                      </span>
+                    )}
+                  </div>
+                </div>
+                
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Taille:</span>
+                  <span className="font-medium">{week.measurements?.waist || 'N/A'} cm</span>
+                </div>
+                
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Borst:</span>
+                  <span className="font-medium">{week.measurements?.chest || 'N/A'} cm</span>
+                </div>
+                
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Armen:</span>
+                  <span className="font-medium">{week.measurements?.arms || 'N/A'} cm</span>
+                </div>
+                
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Benen:</span>
+                  <span className="font-medium">{week.measurements?.legs || 'N/A'} cm</span>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-5 gap-2 text-xs">
+                <div className="text-center">
+                  <div className="text-muted-foreground">Stress</div>
+                  <div className="font-medium">{week.reflection?.stressLevel || 'N/A'}/10</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-muted-foreground">Slaap</div>
+                  <div className="font-medium">{week.reflection?.sleepQuality || 'N/A'}/10</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-muted-foreground">Energie</div>
+                  <div className="font-medium">{week.reflection?.energyLevel || 'N/A'}/10</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-muted-foreground">Honger</div>
+                  <div className="font-medium">{week.reflection?.hungerLevel || 'N/A'}/10</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-muted-foreground">Naleving</div>
+                  <div className="font-medium">{week.reflection?.compliance || 'N/A'}/10</div>
+                </div>
               </div>
             </div>
           ))}
@@ -303,11 +404,81 @@ const CheckIn = () => {
               </p>
             </div>
 
+            <div className="space-y-4">
+              <Label className="text-sm font-medium">Lichaamsmaten (cm)</Label>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <Label htmlFor="waist" className="text-xs">Taille</Label>
+                  <Input
+                    id="waist"
+                    type="number"
+                    step="0.1"
+                    placeholder="85.0"
+                    value={measurements.waist}
+                    onChange={(e) => setMeasurements(prev => ({ ...prev, waist: e.target.value }))}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="chest" className="text-xs">Borst</Label>
+                  <Input
+                    id="chest"
+                    type="number"
+                    step="0.1"
+                    placeholder="105.0"
+                    value={measurements.chest}
+                    onChange={(e) => setMeasurements(prev => ({ ...prev, chest: e.target.value }))}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="arms" className="text-xs">Armen</Label>
+                  <Input
+                    id="arms"
+                    type="number"
+                    step="0.1"
+                    placeholder="35.0"
+                    value={measurements.arms}
+                    onChange={(e) => setMeasurements(prev => ({ ...prev, arms: e.target.value }))}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="legs" className="text-xs">Benen</Label>
+                  <Input
+                    id="legs"
+                    type="number"
+                    step="0.1"
+                    placeholder="55.0"
+                    value={measurements.legs}
+                    onChange={(e) => setMeasurements(prev => ({ ...prev, legs: e.target.value }))}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="diet">Huidige Dieet Type</Label>
+              <select
+                id="diet"
+                value={dietType}
+                onChange={(e) => setDietType(e.target.value)}
+                className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+              >
+                <option value="">Selecteer dieet type</option>
+                <option value="Afvallen">Afvallen / Cut</option>
+                <option value="Aankomen">Aankomen / Bulk</option>
+                <option value="Onderhouden">Onderhouden / Maintain</option>
+                <option value="Keto">Ketogeen</option>
+                <option value="Low-Carb">Low-Carb</option>
+                <option value="Intermittent Fasting">Intermittent Fasting</option>
+                <option value="Reverse Diet">Reverse Diet</option>
+                <option value="Refeed">Refeed Week</option>
+              </select>
+            </div>
+
             <Button 
               variant="gradient" 
               className="w-full mt-6"
               onClick={handleWeightSubmit}
-              disabled={!weight || !bodyFat}
+              disabled={!weight || !bodyFat || !measurements.waist || !measurements.chest || !measurements.arms || !measurements.legs || !dietType}
             >
               Verder naar Reflectie
             </Button>

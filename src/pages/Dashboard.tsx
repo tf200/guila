@@ -128,11 +128,20 @@ const Dashboard = () => {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
           title="Gewicht"
-          value={74.8}
+          value={checkIns.length > 0 ? checkIns[checkIns.length - 1].weight : 74.8}
           unit="kg"
-          subtitle="Afgelopen week"
+          subtitle="Laatste check-in"
           icon={Scale}
           gradient="wellness"
+          trend={{ value: -0.4, isPositive: true }}
+        />
+        <MetricCard
+          title="Vetpercentage"
+          value={checkIns.length > 0 ? checkIns[checkIns.length - 1].bodyFat : 17.4}
+          unit="%"
+          subtitle="Laatste meting"
+          icon={Activity}
+          gradient="fitness"
           trend={{ value: -0.4, isPositive: true }}
         />
         <MetricCard
@@ -143,15 +152,6 @@ const Dashboard = () => {
           icon={Flame}
           gradient="nutrition"
           trend={{ value: Math.round((currentIntake.calories / todayMacros.calories) * 100), isPositive: true }}
-        />
-        <MetricCard
-          title="Eiwitten"
-          value={currentIntake.protein}
-          unit="g"
-          subtitle={`Doel: ${todayMacros.protein}g`}
-          icon={Target}
-          gradient="fitness"
-          trend={{ value: Math.round((currentIntake.protein / todayMacros.protein) * 100), isPositive: true }}
         />
         <MetricCard
           title="Water"
@@ -167,36 +167,36 @@ const Dashboard = () => {
       {/* Additional Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
-          title="Streak"
-          value={28}
-          unit="dagen"
-          subtitle="Op rij gelogd"
-          icon={Award}
-          gradient="success"
+          title="Slaap"
+          value={checkIns.length > 0 ? checkIns[checkIns.length - 1].reflection.sleepQuality : todayTracking?.sleep || 8}
+          unit={checkIns.length > 0 ? "/10" : "uur"}
+          subtitle={checkIns.length > 0 ? "Kwaliteit rating" : "Afgelopen nacht"}
+          icon={Heart}
+          gradient="wellness"
         />
         <MetricCard
-          title="Gemiddeld"
-          value={2050}
-          unit="kcal"
-          subtitle="Deze week"
+          title="Stress"
+          value={checkIns.length > 0 ? checkIns[checkIns.length - 1].reflection.stressLevel : 4}
+          unit="/10"
+          subtitle="Laatste week"
           icon={TrendingUp}
           gradient="primary"
         />
         <MetricCard
-          title="Workout"
-          value={todayTracking?.workouts?.reduce((sum, w) => sum + w.duration, 0) || 0}
-          unit="min"
-          subtitle="Vandaag"
-          icon={Timer}
+          title="Energie"
+          value={checkIns.length > 0 ? checkIns[checkIns.length - 1].reflection.energyLevel : 7}
+          unit="/10"
+          subtitle="Laatste week"
+          icon={Zap}
           gradient="fitness"
         />
         <MetricCard
-          title="Slaap"
-          value={todayTracking?.sleep || 0}
-          unit="uur"
-          subtitle="Afgelopen nacht"
-          icon={Heart}
-          gradient="wellness"
+          title="Dieet Type"
+          value={checkIns.length > 0 ? checkIns[checkIns.length - 1].dietType : "Afvallen"}
+          unit=""
+          subtitle="Huidig programma"
+          icon={Apple}
+          gradient="nutrition"
         />
       </div>
 
