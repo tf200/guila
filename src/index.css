@@ -44,26 +44,33 @@
     --input: 214 31% 91%;
     --ring: 213 100% 58%;
 
-    /* Expressive category colors */
+    /* High-tech expressive colors */
     --nutrition: 35 100% 55%; /* Warmer orange */
     --fitness: 213 100% 58%; /* Primary blue */
     --wellness: 142 70% 45%; /* Natural green */
+    --tech: 280 100% 65%; /* Cyber purple */
+    --neon: 180 100% 50%; /* Neon cyan */
 
-    /* Character-rich gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
+    /* High-tech gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)), hsl(var(--neon)));
     --gradient-secondary: linear-gradient(180deg, hsl(var(--background)), hsl(var(--muted)));
     --gradient-card: linear-gradient(135deg, hsl(var(--card-glass)), hsl(var(--accent-light)));
     --gradient-nutrition: linear-gradient(135deg, hsl(var(--nutrition)), hsl(35 90% 65%));
     --gradient-fitness: linear-gradient(135deg, hsl(var(--fitness)), hsl(var(--primary-glow)));
     --gradient-wellness: linear-gradient(135deg, hsl(var(--wellness)), hsl(142 60% 55%));
     --gradient-accent: linear-gradient(135deg, hsl(var(--accent)), hsl(270 85% 75%));
+    --gradient-tech: linear-gradient(135deg, hsl(var(--tech)), hsl(var(--neon)));
+    --gradient-glass: linear-gradient(135deg, rgba(255,255,255,0.25), rgba(255,255,255,0.1));
+    --gradient-glow: radial-gradient(circle at 50% 50%, hsl(var(--primary) / 0.15), transparent 70%);
 
-    /* Elevated shadows with character */
+    /* High-tech elevated shadows */
     --shadow-subtle: 0 1px 3px 0 hsl(213 100% 58% / 0.08), 0 1px 2px -1px hsl(213 100% 58% / 0.06);
     --shadow-medium: 0 4px 12px -2px hsl(213 100% 58% / 0.12), 0 2px 6px -2px hsl(213 100% 58% / 0.08);
     --shadow-large: 0 10px 25px -5px hsl(213 100% 58% / 0.15), 0 4px 12px -4px hsl(213 100% 58% / 0.08);
-    --shadow-glow: 0 0 20px hsl(var(--primary) / 0.25);
+    --shadow-glow: 0 0 30px hsl(var(--primary) / 0.4), 0 0 60px hsl(var(--neon) / 0.2);
     --shadow-card: 0 2px 8px -1px hsl(213 100% 58% / 0.06), 0 1px 3px -1px hsl(213 100% 58% / 0.04);
+    --shadow-neon: 0 0 20px hsl(var(--neon) / 0.5), 0 0 40px hsl(var(--neon) / 0.2);
+    --shadow-tech: 0 8px 32px hsl(var(--tech) / 0.15), 0 0 0 1px hsl(var(--primary) / 0.1);
 
     /* Smooth character animations */
     --transition-smooth: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -170,18 +177,37 @@
 }
 
 @layer components {
-  /* Character-rich component styles */
+  /* High-tech component styles */
   .card-elevated {
-    @apply bg-white border border-border transition-all duration-300 ease-out rounded-2xl;
-    box-shadow: var(--shadow-card);
+    @apply bg-white/90 backdrop-blur-xl border border-border/50 transition-all duration-300 ease-out rounded-2xl relative;
+    box-shadow: var(--shadow-tech);
+    background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.7));
   }
 
   .card-elevated:hover {
-    @apply transform translate-y-[-2px];
-    box-shadow: var(--shadow-large);
+    @apply transform translate-y-[-4px];
+    box-shadow: var(--shadow-glow);
+    background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,255,255,0.8));
   }
 
-  /* Shadow utilities */
+  .card-elevated::before {
+    @apply absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 pointer-events-none;
+    content: '';
+    background: var(--gradient-glow);
+  }
+
+  .card-elevated:hover::before {
+    @apply opacity-100;
+  }
+
+  /* Glass morphism */
+  .glass-card {
+    @apply backdrop-blur-xl border border-white/20 rounded-2xl;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+    box-shadow: var(--shadow-tech);
+  }
+
+  /* High-tech utilities */
   .shadow-card {
     box-shadow: var(--shadow-card);
   }
@@ -194,8 +220,16 @@
     box-shadow: var(--shadow-glow);
   }
 
+  .shadow-neon {
+    box-shadow: var(--shadow-neon);
+  }
+
+  .shadow-tech {
+    box-shadow: var(--shadow-tech);
+  }
+
   .gradient-text {
-    @apply bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-primary via-tech to-neon bg-clip-text text-transparent;
   }
 
   .gradient-border {
@@ -203,10 +237,32 @@
   }
 
   .gradient-border::before {
-    @apply absolute inset-0 rounded-[inherit] p-[1px] bg-gradient-to-r from-primary/20 to-accent/20 -z-10;
+    @apply absolute inset-0 rounded-[inherit] p-[1px] bg-gradient-to-r from-primary/30 to-neon/30 -z-10;
     content: '';
     mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     mask-composite: xor;
+  }
+
+  /* Neon glow text */
+  .neon-text {
+    @apply text-primary;
+    text-shadow: 0 0 5px hsl(var(--primary) / 0.5), 0 0 10px hsl(var(--primary) / 0.3);
+  }
+
+  /* Tech scan line animation */
+  .tech-scan {
+    @apply relative overflow-hidden;
+  }
+
+  .tech-scan::after {
+    @apply absolute inset-0 opacity-0 pointer-events-none;
+    content: '';
+    background: linear-gradient(90deg, transparent, hsl(var(--neon) / 0.3), transparent);
+    animation: scan 2s ease-in-out infinite;
+  }
+
+  .tech-scan:hover::after {
+    @apply opacity-100;
   }
 
   /* Loading animations with personality */
@@ -234,6 +290,42 @@
     }
     50% {
       transform: translateY(-5px);
+    }
+  }
+
+  /* High-tech animations */
+  .animate-pulse-glow {
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% {
+      box-shadow: 0 0 20px hsl(var(--primary) / 0.3);
+    }
+    50% {
+      box-shadow: 0 0 30px hsl(var(--primary) / 0.6), 0 0 40px hsl(var(--neon) / 0.3);
+    }
+  }
+
+  .animate-scan-line {
+    animation: scan-line 3s linear infinite;
+  }
+
+  @keyframes scan-line {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes scan {
+    0%, 100% {
+      transform: translateX(-100%);
+    }
+    50% {
+      transform: translateX(100%);
     }
   }
 }
