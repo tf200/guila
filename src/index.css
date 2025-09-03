@@ -229,7 +229,7 @@
   }
 
   .gradient-text {
-    @apply bg-gradient-to-r from-primary via-tech to-neon bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent;
   }
 
   .gradient-border {
@@ -237,7 +237,7 @@
   }
 
   .gradient-border::before {
-    @apply absolute inset-0 rounded-[inherit] p-[1px] bg-gradient-to-r from-primary/30 to-neon/30 -z-10;
+    @apply absolute inset-0 rounded-[inherit] p-[1px] bg-gradient-to-r from-primary/30 to-accent/30 -z-10;
     content: '';
     mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     mask-composite: xor;

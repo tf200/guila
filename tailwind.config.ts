@@ -61,6 +61,8 @@ export default {
 				nutrition: 'hsl(var(--nutrition))',
 				fitness: 'hsl(var(--fitness))',
 				wellness: 'hsl(var(--wellness))',
+				tech: 'hsl(var(--tech))',
+				neon: 'hsl(var(--neon))',
 				sidebar: {
 					DEFAULT: 'hsl(var(--sidebar-background))',
 					foreground: 'hsl(var(--sidebar-foreground))',
