@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Layout from "@/components/Layout";
 import MobileLayout from "@/components/MobileLayout";
 import { useViewMode } from "@/contexts/ViewModeContext";
@@ -13,6 +13,19 @@ import Coaching from "@/pages/Coaching";
 const Index = () => {
   const [activeTab, setActiveTab] = useState("dashboard");
   const { viewMode } = useViewMode();
+
+  // Listen for navigation events from dashboard buttons
+  useEffect(() => {
+    const handleNavigateToTab = (event: CustomEvent<string>) => {
+      setActiveTab(event.detail);
+    };
+
+    window.addEventListener('navigateToTab', handleNavigateToTab as EventListener);
+
+    return () => {
+      window.removeEventListener('navigateToTab', handleNavigateToTab as EventListener);
+    };
+  }, []);
 
   const renderContent = () => {
     switch (activeTab) {
